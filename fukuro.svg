@@ -1,0 +1,14 @@
+<svg width="330" height="170"
+  xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <text id="w" x="40" y="128" font-size="110"
+      font-family="Noto Sans CJK JP"
+      font-weight="900">ぬま</text>
+  </defs>
+  <!-- 下の層から順に書く -->
+  <use href="#w" fill="#1d3557" stroke="#1d3557"
+       stroke-width="30" stroke-linejoin="round"/>
+  <use href="#w" fill="#ffffff" stroke="#ffffff"
+       stroke-width="16" stroke-linejoin="round"/>
+  <use href="#w" fill="#e63946"/>
+</svg>

@@ -1,0 +1,20 @@
+<svg width="400" height="190"
+  xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <text id="w" x="44" y="142" font-size="120"
+      font-family="Noto Sans CJK JP"
+      font-weight="900">ぬま</text>
+    <!-- 12×12 の札に、黄の地と赤の帯。45 度回す -->
+    <pattern id="stripe" width="12" height="12"
+      patternUnits="userSpaceOnUse"
+      patternTransform="rotate(45)">
+      <rect width="12" height="12" fill="#ffd23f"/>
+      <rect width="6" height="12" fill="#e63946"/>
+    </pattern>
+  </defs>
+  <use href="#w" fill="#1d3557" stroke="#1d3557"
+       stroke-width="20" stroke-linejoin="round"/>
+  <use href="#w" fill="#ffffff" stroke="#ffffff"
+       stroke-width="8" stroke-linejoin="round"/>
+  <use href="#w" fill="url(#stripe)"/>
+</svg>

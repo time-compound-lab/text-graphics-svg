@@ -1,0 +1,22 @@
+<svg width="400" height="230"
+  xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <text id="w" x="200" y="196" font-size="200"
+      font-family="Noto Sans CJK JP" font-weight="900"
+      text-anchor="middle">ぬ</text>
+    <!-- 字の札。二段目は字の順を替え一字ずらす -->
+    <pattern id="moji" width="24" height="28"
+      patternUnits="userSpaceOnUse">
+      <rect width="24" height="28" fill="#1d3557"/>
+      <text x="0" y="11" font-size="12"
+        font-family="Noto Sans CJK JP"
+        font-weight="700" fill="#ffd23f">ぬま</text>
+      <text x="0" y="25" font-size="12"
+        font-family="Noto Sans CJK JP"
+        font-weight="700" fill="#ffd23f">まぬ</text>
+    </pattern>
+  </defs>
+  <use href="#w" fill="#1d3557" stroke="#1d3557"
+       stroke-width="8" stroke-linejoin="round"/>
+  <use href="#w" fill="url(#moji)"/>
+</svg>

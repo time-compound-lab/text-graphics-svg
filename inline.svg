@@ -1,0 +1,17 @@
+<svg width="400" height="190"
+  xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <text id="w" x="44" y="142" font-size="120"
+      font-family="Noto Sans CJK JP"
+      font-weight="900">ぬま</text>
+    <clipPath id="in"><use href="#w"/></clipPath>
+  </defs>
+  <!-- 下の層から順に。2・3 は字の内側だけに出す -->
+  <use href="#w" fill="#e63946"/>
+  <use href="#w" fill="none" stroke="#ffffff"
+       stroke-width="10" stroke-linejoin="round"
+       clip-path="url(#in)"/>
+  <use href="#w" fill="none" stroke="#e63946"
+       stroke-width="6" stroke-linejoin="round"
+       clip-path="url(#in)"/>
+</svg>

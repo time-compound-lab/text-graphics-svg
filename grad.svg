@@ -1,0 +1,25 @@
+<svg width="400" height="190"
+  xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <text id="w" x="44" y="142" font-size="120"
+      font-family="Noto Sans CJK JP"
+      font-weight="900">ぬま</text>
+    <!-- 塗り：上の黄から下の赤へ -->
+    <linearGradient id="fill"
+      x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.15" stop-color="#ffd23f"/>
+      <stop offset="0.85" stop-color="#e63946"/>
+    </linearGradient>
+    <!-- 線：塗りと逆向き。上の赤から下の黄へ -->
+    <linearGradient id="line"
+      x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0.15" stop-color="#e63946"/>
+      <stop offset="0.85" stop-color="#ffd23f"/>
+    </linearGradient>
+  </defs>
+  <use href="#w" fill="#1d3557" stroke="#1d3557"
+       stroke-width="30" stroke-linejoin="round"/>
+  <use href="#w" fill="url(#line)" stroke="url(#line)"
+       stroke-width="16" stroke-linejoin="round"/>
+  <use href="#w" fill="url(#fill)"/>
+</svg>

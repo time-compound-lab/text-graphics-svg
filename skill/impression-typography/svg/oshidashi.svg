@@ -1,0 +1,24 @@
+<svg width="400" height="190"
+  xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <text id="w" x="40" y="134" font-size="120"
+      font-family="Noto Sans CJK JP"
+      font-weight="900">ぬま</text>
+  </defs>
+  <!-- 奥の写しから。右下へ 2 ずつ、奥ほど暗い -->
+  <g stroke-width="4" stroke-linejoin="round">
+    <use href="#w" x="12" y="12"
+         fill="#5a3300" stroke="#5a3300"/>
+    <use href="#w" x="10" y="10"
+         fill="#6f4000" stroke="#6f4000"/>
+    <use href="#w" x="8" y="8"
+         fill="#844e00" stroke="#844e00"/>
+    <use href="#w" x="6" y="6"
+         fill="#985b00" stroke="#985b00"/>
+    <use href="#w" x="4" y="4"
+         fill="#ad6900" stroke="#ad6900"/>
+    <use href="#w" x="2" y="2"
+         fill="#c27600" stroke="#c27600"/>
+  </g>
+  <use href="#w" fill="#ffd23f"/>
+</svg>

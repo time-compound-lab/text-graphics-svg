@@ -1,0 +1,16 @@
+<svg width="400" height="190"
+  xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <text id="w" x="44" y="142" font-size="120"
+      font-family="Noto Sans CJK JP"
+      font-weight="900">ぬま</text>
+  </defs>
+  <!-- 下の層から順に。線の幅は 36・24・12 -->
+  <use href="#w" fill="#1d3557" stroke="#1d3557"
+       stroke-width="36" stroke-linejoin="round"/>
+  <use href="#w" fill="#ffffff" stroke="#ffffff"
+       stroke-width="24" stroke-linejoin="round"/>
+  <use href="#w" fill="#e63946" stroke="#e63946"
+       stroke-width="12" stroke-linejoin="round"/>
+  <use href="#w" fill="#ffd23f"/>
+</svg>
