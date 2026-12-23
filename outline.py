@@ -1,6 +1,6 @@
 # outline.py：字を SVG の path（輪郭）にする
 # 使い方（フォントのファイル・字・大きさ・x・y）：
-#   python outline.py font.otf ぬま 120 80 142
+#   python outline.py font.otf ぷるん 120 40 142
 import sys
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -18,7 +18,8 @@ def word_path(font_file, word, size, x, y):
         # 上下を裏返し、(x, y) に置く
         flip = (s, 0, 0, -s, x, y)
         glyph.draw(TransformPen(pen, flip))
-        x += glyph.width * s  # 次の字は送り幅だけ右
+        # 次の字は、送り幅だけ右
+        x += glyph.width * s
     return pen.getCommands()
 
 

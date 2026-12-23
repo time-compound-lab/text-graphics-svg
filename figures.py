@@ -249,7 +249,20 @@ WHITE = "#ffffff"
 NIGHT = "#14213d"
 CYAN = "#7df9ff"
 
-WORD = "ぬま"
+# 見本の字は、その装飾が与える印象の言葉にする。
+# 同じ図の「だめ」と「直し」は、装飾だけを見比べられるように同じ言葉にし、変種の図は、変わった印象の言葉に替える。
+W_HERO = "楽しい"       # はじめに・第1章・図15-1
+W_RIM = "元気"          # 袋文字
+W_MULTI = "にぎやか"    # 第3章
+W_OUT = "上品"          # 中抜き
+W_INLINE = "昭和"       # インライン（図4-2 は「レトロ」）
+W_GRAD = "ぷる"         # 第5章（図5-1 は「ぷるん」。字の頭がそろう言葉にする：「つや」は「つ」の頭が低く、塗りの黄が見えない）
+W_GARA = "陽気"         # 第6章
+W_PHOTO = "真夏"        # 絵や写真で塗る
+W_KAGE = "浮く"         # 第7章
+W_OSHI = "重い"         # 第8章
+W_NEON = "特別"         # 第9章
+W_HAN = "古い"          # 第10章
 BLACK_W = 900
 
 
@@ -332,13 +345,13 @@ def hero(st: Stack, depth=14, outer=30, inner=16):
 
 def fig0_1():
     W, H = 560, 260
-    st = hero(Stack(WORD, W / 2 - 8, 190, 150, anchor="middle"))
-    save("fig0-1_numa.svg", svg(W, H, f'<rect width="{W}" height="{H}" fill="{CREAM}"/>'
+    st = hero(Stack(W_HERO, W / 2 - 8, 190, 150, anchor="middle"))
+    save("fig0-1_tanoshii.svg", svg(W, H, f'<rect width="{W}" height="{H}" fill="{CREAM}"/>'
                                      f'<defs>{GRAD_DEFS}{st.defs}</defs>{st.body()}'))
 
 
 def fig1_1():
-    """分解図：図0-1 の層を一枚ずつ並べ、下で重ねる。字は「ぬ」一字。"""
+    """分解図：図0-1 の層を一枚ずつ並べ、下で重ねる。字は「楽」一字。"""
     W, H = 560, 320
     size = 72
     defs = [GRAD_DEFS]
@@ -347,7 +360,7 @@ def fig1_1():
     names = [n for n, _ in HERO_LAYERS]
     for i in range(4):
         x = 16 + i * (bw + 12)
-        st = Stack("ぬ", x + bw / 2 - 4, 112, size, anchor="middle")
+        st = Stack("楽", x + bw / 2 - 4, 112, size, anchor="middle")
         if i == 0:
             st.extrude(7, 7, 7, lambda t: "#0b1a2e", sw=16)
         elif i == 1:
@@ -363,7 +376,7 @@ def fig1_1():
         body.append(st.body())
         body.append(text(x + bw / 2, 168, f"{i + 1} {names[i]}", 18, SANS, INK, "middle"))
     body.append(text(W / 2, 206, "1 から順に重ねると ↓", 18, SANS, GRAY, "middle"))
-    st = hero(Stack("ぬ", W / 2 - 4, 290, 72, anchor="middle"), depth=7, outer=16, inner=8)
+    st = hero(Stack("楽", W / 2 - 4, 290, 72, anchor="middle"), depth=7, outer=16, inner=8)
     defs.append(st.defs)
     body.append(st.body())
     save("fig1-1_layers.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
@@ -375,7 +388,7 @@ def fig1_2():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, (label, order) in enumerate([("線が上：字がやせる", "top"), ("線が下：袋文字", "under")]):
         x = 40 + i * 270
-        st = Stack(WORD, x, 150, 100)
+        st = Stack(W_RIM, x, 150, 100)
         if order == "top":
             st.add(fill=RED)
             st.add(stroke=NAVY, sw=10)
@@ -408,7 +421,7 @@ def fig1_4():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, (label, join) in enumerate([("だめ：角が miter", "miter"), ("直し：角が round", "round")]):
         x = 70 + i * 270
-        st = Stack("文", x, 160, 120)
+        st = Stack("楽", x, 160, 120)
         st.add(fill=NAVY, stroke=NAVY, sw=30, join=join)
         st.add(fill=WHITE, stroke=WHITE, sw=16, join=join)
         st.add(fill=RED)
@@ -418,26 +431,26 @@ def fig1_4():
     save("fig1-4_miter.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
-# 第2章：装飾の家族。（家族, 名前, 回すつまみ, 章）
+# 第2章：装飾の家族。（家族, 名前, 回すつまみ, 章, 見本の言葉＝その装飾が与える印象）
 DECOS = [
-    ("縁取る", "袋文字", "線の幅", 3),
-    ("縁取る", "多重袋文字", "線の幅", 3),
-    ("縁取る", "中抜き", "線の幅", 4),
-    ("塗る", "グラデ塗り", "塗るもの", 5),
-    ("塗る", "線のグラデ", "塗るもの", 5),
-    ("塗る", "柄で塗る", "塗るもの", 6),
-    ("立てる", "落ち影", "ずらし", 7),
-    ("立てる", "押し出し", "ずらし", 8),
-    ("立てる", "シェード", "ずらし", 8),
-    ("光らせる", "ネオン", "ぼかし", 9),
-    ("ずらす", "版ずれ", "ずらし", 10),
-    ("曲げる", "線に乗る", "並び", 11),
+    ("縁取る", "袋文字", "線の幅", 3, "元気"),
+    ("縁取る", "多重袋文字", "線の幅", 3, "派手"),
+    ("縁取る", "中抜き", "線の幅", 4, "上品"),
+    ("塗る", "グラデ塗り", "塗るもの", 5, "ぷる"),
+    ("塗る", "線のグラデ", "塗るもの", 5, "勢い"),
+    ("塗る", "柄で塗る", "塗るもの", 6, "陽気"),
+    ("立てる", "落ち影", "ずらし", 7, "浮く"),
+    ("立てる", "押し出し", "ずらし", 8, "重い"),
+    ("立てる", "シェード", "ずらし", 8, "確か"),
+    ("光らせる", "ネオン", "ぼかし", 9, "特別"),
+    ("ずらす", "版ずれ", "ずらし", 10, "古い"),
+    ("曲げる", "線に乗る", "並び", 11, "わくわくする"),
 ]
 
 
-def deco_tile(name, x, y, size):
+def deco_tile(name, word, x, y, size):
     # ネオンだけは、管に見えるように並の太さの字にする（第9章）
-    st = Stack(WORD, x, y, size, weight=400 if name == "ネオン" else BLACK_W, anchor="middle")
+    st = Stack(word, x, y, size, weight=400 if name == "ネオン" else BLACK_W, anchor="middle")
     if name == "袋文字":
         st.add(fill=NAVY, stroke=NAVY, sw=12).add(fill=RED)
     elif name == "多重袋文字":
@@ -465,14 +478,14 @@ def deco_tile(name, x, y, size):
 
 
 def fig2_1():
-    """十二の装飾を、同じ「ぬま」で。"""
+    """十二の装飾を、それぞれの印象の言葉で。"""
     cols, rows = 4, 3
     cw, chh, gap = 130, 132, 8
     W = cols * cw + (cols + 1) * gap
     H = rows * chh + (rows + 1) * gap
     defs = [GRAD_DEFS, NEON_DEFS, f'<path id="arch" d="M 12,92 Q 65,10 118,92"/>']
     body = [f'<rect width="{W}" height="{H}" fill="{WHITE}"/>']
-    for i, (fam, name, knob, ch) in enumerate(DECOS):
+    for i, (fam, name, knob, ch, word) in enumerate(DECOS):
         x = gap + (i % cols) * (cw + gap)
         y = gap + (i // cols) * (chh + gap)
         bg = NIGHT if name == "ネオン" else CREAM
@@ -482,10 +495,10 @@ def fig2_1():
             body.append(f'<g transform="translate({x} {y})"><g data-art="1">'
                         f'<text font-family="{SANS}" font-size="19" font-weight="{BLACK_W}" fill="{RED}" '
                         f'stroke="{NAVY}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'
-                        f'<textPath href="#arch" startOffset="50%" text-anchor="middle">ぬまにハマる</textPath>'
+                        f'<textPath href="#arch" startOffset="50%" text-anchor="middle">{word}</textPath>'
                         f'</text></g></g>')
         else:
-            st = deco_tile(name, x + cw / 2 - (4 if name in ("押し出し", "シェード") else 0), y + 80, 50)
+            st = deco_tile(name, word, x + cw / 2 - (4 if name in ("押し出し", "シェード") else 0), y + 80, 50)
             defs.append(st.defs)
             body.append(st.body())
         body.append(text(x + cw / 2, y + chh - 12, name, 18, SANS, fg, "middle"))
@@ -552,7 +565,7 @@ def fig3_2():
     for i, (label, layers) in enumerate([("だめ：緑と赤が隣り合う", MULTI_BAD), ("直し：明・暗を交互に", MULTI_LAYERS)]):
         cx = 150 + i * 270
         for row, flt in enumerate([None, "f_gray"]):
-            st = stack_layers(Stack(WORD, cx, 118 + row * 140, 84, anchor="middle"), layers, 0.7)
+            st = stack_layers(Stack(W_MULTI, cx, 118 + row * 140, 60, anchor="middle"), layers, 0.5)
             defs.append(st.defs)
             g = st.body()
             body.append(f'<g filter="url(#{flt})">{g}</g>' if flt else g)
@@ -576,9 +589,9 @@ def fig3_3():
     save("fig3-3_holes.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
-HOLE_CHAR = "ぬ"
+HOLE_CHAR = "明"   # 「明るい」の「明」。四角い穴が四つある
 HOLE_SIZE = 120
-HOLE_STEPS = [(12, "外の線 12"), (30, "外の線 30"), (48, "外の線 48")]
+HOLE_STEPS = [(9, "外の線 9"), (30, "外の線 30"), (48, "外の線 48")]
 
 
 def fig3_4():
@@ -591,13 +604,13 @@ def fig3_4():
     for i, (label, sp, each) in enumerate(panels):
         cx = 96 + i * 184
         if not each:
-            st = stack_layers(Stack(WORD, cx, 120, size, anchor="middle"), MULTI_LAYERS, 0.5)
+            st = stack_layers(Stack(W_RIM, cx, 120, size, anchor="middle"), MULTI_LAYERS, 0.5)
             defs.append(st.defs)
             body.append(st.body())
         else:
-            total = size * len(WORD) + sp * (len(WORD) - 1)
+            total = size * len(W_RIM) + sp * (len(W_RIM) - 1)
             x = cx - total / 2
-            for ch in WORD:
+            for ch in W_RIM:
                 st = stack_layers(Stack(ch, x, 120, size), MULTI_LAYERS, 0.5)
                 defs.append(st.defs)
                 body.append(st.body())
@@ -631,8 +644,9 @@ def fig3_5():
             f'<feGaussianBlur stdDeviation="2.5"/></filter>']
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, (label, rims) in enumerate(VARIANTS):
+        word = ("元気", "強い", "軽い")[i]
         cx = 96 + i * 184
-        st = Stack(WORD, cx, 124, 74, anchor="middle")
+        st = Stack(word, cx, 124, 74, anchor="middle")
         widths = rims_to_widths(rims)
         if label.startswith("外を白"):
             st.add(fill=INK, stroke=INK, sw=widths[-1][1], dx=3, dy=4, filter="f_drop", extra='opacity="0.35"')
@@ -671,12 +685,12 @@ def fig4_1():
     """中抜きとインライン。"""
     W, H = 560, 210
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
-    st = Stack(WORD, 140, 130, 110, anchor="middle")
+    st = Stack(W_OUT, 140, 130, 110, anchor="middle")
     st.add(stroke=NAVY, sw=OUTLINE_SW)
     defs.append(st.defs)
     body.append(st.body())
     body.append(text(140, H - 16, "中抜き", 18, SANS, INK, "middle"))
-    st = Stack(WORD, 420, 130, 110, anchor="middle")
+    st = Stack(W_INLINE, 420, 130, 110, anchor="middle")
     defs.append(st.defs + f'<clipPath id="c41"><use href="#{st.id}"/></clipPath>')
     inline_layers(st, "c41", *INLINE_GOOD)
     body.append(st.body())
@@ -698,7 +712,7 @@ def fig4_3():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     x = 30
     for size in SMALL_SIZES:
-        st = Stack(WORD, x, 110, size)
+        st = Stack(W_OUT, x, 110, size)
         st.add(stroke=NAVY, sw=OUTLINE_SW)
         defs.append(st.defs)
         body.append(st.body())
@@ -707,7 +721,7 @@ def fig4_3():
     for i, (band, line) in enumerate([INLINE_GOOD, INLINE_DEEP]):
         label = f"白の線 {band + 2 * line}・赤の線 {band}"
         cx = 140 + i * 280
-        st = Stack(WORD, cx, 270, 100, anchor="middle")
+        st = Stack(W_INLINE, cx, 270, 100, anchor="middle")
         cid = f"c43_{i}"
         defs.append(st.defs + f'<clipPath id="{cid}"><use href="#{st.id}"/></clipPath>')
         inline_layers(st, cid, band, line)
@@ -722,8 +736,9 @@ def fig4_4():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     labels = ["ずらした塗り", "二重線", "袋文字＋インライン"]
     for i, label in enumerate(labels):
+        word = ("古い", "上等", "昭和")[i]
         cx = 96 + i * 184
-        st = Stack(WORD, cx, 120, 72, anchor="middle")
+        st = Stack(word, cx, 120, 72, anchor="middle")
         if i == 0:
             st.add(fill=YELLOW, dx=OFFSET, dy=OFFSET)
             st.add(stroke=NAVY, sw=3)
@@ -781,7 +796,7 @@ def fig5_2():
     for i, (label, stops) in enumerate(STOP_SETS):
         cx = 96 + i * 184
         defs.append(lin(f"g52_{i}", stops))
-        st = Stack(WORD, cx, 122, 68, anchor="middle")
+        st = Stack(W_GRAD, cx, 122, 68, anchor="middle")
         st.add(fill=NAVY, stroke=NAVY, sw=10).add(fill=f"url(#g52_{i})")
         defs.append(st.defs)
         body.append(st.body())
@@ -798,13 +813,13 @@ def fig5_3():
     for i, label in enumerate(["語全体", "字ごと"]):
         cx = 140 + i * 280
         if i == 0:
-            st = Stack(WORD, cx, 132, size, anchor="middle")
+            st = Stack(W_GRAD, cx, 132, size, anchor="middle")
             st.add(fill=NAVY, stroke=NAVY, sw=12).add(fill="url(#g53)")
             defs.append(st.defs)
             body.append(st.body())
         else:
             x = cx - size
-            for ch in WORD:
+            for ch in W_GRAD:
                 st = Stack(ch, x, 132, size)
                 st.add(fill=NAVY, stroke=NAVY, sw=12).add(fill="url(#g53)")
                 defs.append(st.defs)
@@ -824,7 +839,7 @@ def fig5_4():
     for i, (label, rim) in enumerate([("だめ：縁と塗りが同じ向き", "g54f"), ("直し：縁と塗りが逆向き", "g54r")]):
         cx = 150 + i * 270
         for row, flt in enumerate([None, "f_gray"]):
-            st = Stack(WORD, cx, 118 + row * 140, 84, anchor="middle")
+            st = Stack(W_GRAD, cx, 118 + row * 140, 84, anchor="middle")
             st.add(fill=NAVY, stroke=NAVY, sw=22).add(fill=f"url(#{rim})", stroke=f"url(#{rim})", sw=12)
             st.add(fill="url(#g54f)")
             defs.append(st.defs)
@@ -836,8 +851,8 @@ def fig5_4():
     save("fig5-4_same_dir.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
-# 両端の止まりは、字の形の上の端（箱の約 0.24）と下の端（約 0.85）に置く。0 と 1 では、明るい金が字に出ない（5.4 節）
-GOLD = [(0.24, "#fff4c2"), (0.5, "#c88a00"), (0.5, "#ffe27a"), (0.85, "#8a5a00")]
+# 両端の止まりは、字の形の上の端（「高級」は箱の約 0.21）と下の端（約 0.87）に置く。0 と 1 では、明るい金が字に出ない（5.4 節）
+GOLD = [(0.21, "#fff4c2"), (0.5, "#c88a00"), (0.5, "#ffe27a"), (0.87, "#8a5a00")]
 
 
 def fig5_5():
@@ -848,8 +863,9 @@ def fig5_5():
             lin("g55c", GOLD)]
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, (label, gid) in enumerate([("横", "g55a"), ("斜め", "g55b"), ("金属（止まり 4 つ）", "g55c")]):
+        word = ("勢い", "動き", "高級")[i]
         cx = 96 + i * 184
-        st = Stack(WORD, cx, 122, 68, anchor="middle")
+        st = Stack(word, cx, 122, 68, anchor="middle")
         st.add(fill=NAVY, stroke=NAVY, sw=10).add(fill=f"url(#{gid})")
         defs.append(st.defs)
         body.append(st.body())
@@ -921,7 +937,7 @@ def fig6_2():
         if i == 0:
             body.append(f'<g data-art="1">{pic}</g>')
         else:
-            st = Stack(WORD, x0 + 84, 132, 80, anchor="middle")
+            st = Stack(W_PHOTO, x0 + 84, 132, 80, anchor="middle")
             cid = f"c62_{i}"
             defs.append(st.defs + f'<clipPath id="{cid}"><use href="#{st.id}"/></clipPath>')
             if i == 2:
@@ -943,7 +959,7 @@ def fig6_3():
     for i, (tile, band) in enumerate(STRIPE_STEPS):
         cx = 96 + i * 184
         defs.append(stripe(f"s63_{i}", tile, band))
-        st = Stack(WORD, cx, 122, STRIPE_SIZE, anchor="middle")
+        st = Stack(W_GARA, cx, 122, STRIPE_SIZE, anchor="middle")
         st.add(fill=NAVY, stroke=NAVY, sw=10).add(fill=f"url(#s63_{i})")
         defs.append(st.defs)
         body.append(st.body())
@@ -957,8 +973,9 @@ def fig6_4():
     defs = [dots("d64"), check("k64"), stripe("s64", 8, 4, NAVY, YELLOW)]
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, label in enumerate(["水玉", "市松", "縁を柄に"]):
+        word = ("幼い", "和風", "注意")[i]
         cx = 96 + i * 184
-        st = Stack(WORD, cx, 122, 68, anchor="middle")
+        st = Stack(word, cx, 122, 68, anchor="middle")
         if i == 0:
             st.add(fill=NAVY, stroke=NAVY, sw=10).add(fill="url(#d64)")
         elif i == 1:
@@ -999,7 +1016,7 @@ def fig7_2():
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, label in enumerate(["くっきりした影", "ぼかした影", f"長い影（{LONG_STEPS} 枚）"]):
         cx = 96 + i * 184 - (15 if i == 2 else 0)   # 長い影は右下へ 40 伸びるので、左へ寄せて枠に収める
-        st = Stack(WORD, cx, 106, 66, anchor="middle")
+        st = Stack(W_KAGE, cx, 106, 66, anchor="middle")
         if i == 0:
             st.add(fill=NAVY, stroke=NAVY, sw=6, dx=5, dy=5)
         elif i == 1:
@@ -1026,7 +1043,7 @@ def fig7_3():
               ("直し", 6, 3, 0.5, "url(#g73ok)")]
     for i, (label, d, blur, op, fill) in enumerate(panels):
         cx = 96 + i * 184 - 6
-        st = Stack(WORD, cx, 112, 66, anchor="middle")
+        st = Stack(W_KAGE, cx, 112, 66, anchor="middle")
         st.add(fill=INK, stroke=INK, sw=6, dx=d, dy=d, filter="b73" if blur else None, extra=f'opacity="{op}"')
         st.add(fill=NAVY, stroke=NAVY, sw=6).add(fill=fill)
         defs.append(st.defs)
@@ -1048,8 +1065,9 @@ def fig7_4():
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     base = 122
     for i, label in enumerate(["床に落ちる影", "シールの影", "内側の影"]):
+        word = ("立つ", "軽い", "沈む")[i]
         cx = 96 + i * 184
-        st = Stack(WORD, cx - (16 if i == 0 else 0), base, 66, anchor="middle")
+        st = Stack(word, cx - (16 if i == 0 else 0), base, 66, anchor="middle")
         if i == 0:
             k, s = FLOOR
             st.add(fill=INK, stroke=INK, sw=6, filter="b74", extra=f'opacity="0.35" transform="matrix(1 0 {-s} {-k} {s * base:g} {(1 + k) * base:g})"')
@@ -1096,7 +1114,7 @@ def fig8_2():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, (step, n) in enumerate(STEP_SETS):
         cx = 92 + i * 184
-        st = Stack(WORD, cx, 112, 66, anchor="middle")
+        st = Stack(W_OSHI, cx, 112, 66, anchor="middle")
         for k in range(n, 0, -1):
             c = mix(OSHI_FRONT, OSHI_BACK, (k - 1) / max(1, n - 1))
             st.add(fill=c, stroke=c, sw=OSHI_SW, dx=step * k, dy=step * k)
@@ -1115,7 +1133,7 @@ def fig8_3():
               ("手前ほど暗い", lambda t: mix(OSHI_BACK, OSHI_FRONT, t))]
     for i, (label, f) in enumerate(shades):
         cx = 92 + i * 184
-        st = Stack(WORD, cx, 112, 66, anchor="middle")
+        st = Stack(W_OSHI, cx, 112, 66, anchor="middle")
         st.extrude(12, 12, 12, f, sw=2)
         st.add(fill=YELLOW)
         defs.append(st.defs)
@@ -1134,7 +1152,7 @@ def fig8_4():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, d in enumerate(reversed(DEPTHS)):   # ほかの図と同じく、左がだめ・右が直し
         cx = 140 + i * 270 - d / 2
-        st = Stack(WORD, cx, 112, DEPTH_SIZE, anchor="middle")
+        st = Stack(W_OSHI, cx, 112, DEPTH_SIZE, anchor="middle")
         st.extrude(d, d, d, lambda t: mix(OSHI_FRONT, OSHI_BACK, t), sw=2)
         st.add(fill=YELLOW)
         defs.append(st.defs)
@@ -1150,8 +1168,9 @@ def fig8_5():
     defs = [GRAD_DEFS, blur_filter("b85", 4)]
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, label in enumerate(["袋文字の外へ", "押し出しに縁", "影も落とす"]):
+        word = ("派手", "ドン", "確か")[i]
         cx = 90 + i * 184
-        st = Stack(WORD, cx, 112, 62, anchor="middle")
+        st = Stack(word, cx, 112, 62, anchor="middle")
         if i == 0:
             hero(st, depth=9, outer=16, inner=8)
         elif i == 1:
@@ -1205,7 +1224,7 @@ def fig9_2():
     for i, (bg, label) in enumerate([(NIGHT, "夜の紺の地"), (CREAM, "生成りの地")]):
         x0 = i * 280
         body.append(f'<rect x="{x0}" y="0" width="280" height="{H}" fill="{bg}"/>')
-        st = neon(Stack(WORD, x0 + 140, 128, 100, weight=400, anchor="middle"))
+        st = neon(Stack(W_NEON, x0 + 140, 128, 100, weight=400, anchor="middle"))
         defs.append(st.defs)
         body.append(st.body())
         body.append(text(x0 + 140, H - 14, label, 18, SANS, WHITE if bg == NIGHT else INK, "middle"))
@@ -1220,7 +1239,7 @@ def fig9_3():
     panels = [("にじみ一枚", dict(far=None)), ("にじみ二枚", {}), ("白い芯なし", dict(core=None))]
     for i, (label, kw) in enumerate(panels):
         cx = 96 + i * 184
-        st = neon(Stack(WORD, cx, 118, 70, weight=400, anchor="middle"), **kw)
+        st = neon(Stack(W_NEON, cx, 118, 70, weight=400, anchor="middle"), **kw)
         defs.append(st.defs)
         body.append(st.body())
         body.append(text(cx, H - 16, label, 18, SANS, WHITE, "middle"))
@@ -1238,18 +1257,18 @@ def fig9_4():
     for i, label in enumerate(["袋文字に後光", "桃色の管", "消えかけの一字"]):
         cx = 96 + i * 184
         if i == 0:
-            st = Stack(WORD, cx, 118, 66, anchor="middle")
+            st = Stack("豪華", cx, 118, 66, anchor="middle")
             st.add(fill="#ff9f1c", stroke="#ff9f1c", sw=16, filter="f_halo")
             st.add(fill=NAVY, stroke=NAVY, sw=8).add(fill=YELLOW)
             defs.append(st.defs)
             body.append(st.body())
         elif i == 1:
-            st = neon(Stack(WORD, cx, 118, 70, weight=400, anchor="middle"), col=PINK, core="#ffe8f6")
+            st = neon(Stack("甘い", cx, 118, 70, weight=400, anchor="middle"), col=PINK, core="#ffe8f6")
             defs.append(st.defs)
             body.append(st.body())
         else:
-            st = neon(Stack("ぬ", cx - 70, 118, 70, weight=400))
-            st2 = Stack("ま", cx, 118, 70, weight=400)
+            st = neon(Stack("孤", cx - 70, 118, 70, weight=400))
+            st2 = Stack("独", cx, 118, 70, weight=400)
             st2.add(fill="#3a5a6a")
             defs += [st.defs, st2.defs]
             body += [st.body(), st2.body()]
@@ -1284,7 +1303,7 @@ def fig10_2():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, d in enumerate(SHIFTS):
         cx = 96 + i * 184
-        st = hanzure(Stack(WORD, cx, 118, 70, anchor="middle"), d)
+        st = hanzure(Stack(W_HAN, cx, 118, 70, anchor="middle"), d)
         defs.append(st.defs)
         body.append(st.body())
         body.append(text(cx, H - 16, f"ずらし {d}", 18, SANS, INK, "middle"))
@@ -1297,7 +1316,7 @@ def fig10_3():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, (label, blend) in enumerate([("だめ：ふつうに重ねる", None), ("直し：乗算で重ねる", "multiply")]):
         cx = 140 + i * 280
-        st = hanzure(Stack(WORD, cx, 128, 96, anchor="middle"), 4, blend)
+        st = hanzure(Stack(W_HAN, cx, 128, 96, anchor="middle"), 4, blend)
         defs.append(st.defs)
         body.append(st.body())
         body.append(text(cx, H - 16, label, 18, SANS, INK, "middle"))
@@ -1318,8 +1337,9 @@ def fig10_4():
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     base, size = 118, 66
     for i, label in enumerate(["かすれ", "切り込み", "グリッチ"]):
+        word = ("古い", "鋭い", "不穏")[i]
         cx = 96 + i * 184
-        st = Stack(WORD, cx, base, size, anchor="middle")
+        st = Stack(word, cx, base, size, anchor="middle")
         if i == 0:
             st.add(fill=RED, filter="f_kasure")
             defs.append(st.defs)
@@ -1355,7 +1375,7 @@ ARCH_LAYERS = [
     ("内の縁", "白。塗り＋線 7", 7),
     ("塗り", "赤", 0),
 ]
-PHRASE = "ぬまにハマる"
+PHRASE = "わくわくする"
 
 
 def fig11_1():
@@ -1394,7 +1414,7 @@ def fig11_2():
     cx, cy, r = 464, 86, 58
     d2 = f"M {cx - r},{cy} A {r},{r} 0 1 1 {cx + r},{cy} A {r},{r} 0 1 1 {cx - r},{cy}"
     for i, (d, s, label, off) in enumerate([(d0, PHRASE, "アーチ", "50%"), (d1, PHRASE, "笑い", "50%"),
-                                            (d2, "ぬまにハマる・" * 3, "円", "0")]):
+                                            (d2, (PHRASE + "・") * 3, "円", "0")]):
         dd, bb = on_path(f"p112_{i}", d, s, 22 if i < 2 else 17, off, "middle" if off == "50%" else "start", rims=(5, 2.5))
         defs.append(dd)
         body.append(bb)
@@ -1435,7 +1455,7 @@ def fig11_4():
     # 遠ざかる：字ごとに小さく、ベースラインを上げる
     parts = ['<g data-art="1">']
     x, y, s = 210, 130, 44
-    for ch in PHRASE:
+    for ch in "遠くへ消える":
         for col, sw in [(NAVY, s * 0.22), (WHITE, s * 0.11), (RED, 0)]:
             st = f' stroke="{col}" stroke-width="{sw:.1f}" stroke-linejoin="round"' if sw else ""
             parts.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{s:.1f}" font-family="{SANS}" '
@@ -1445,7 +1465,7 @@ def fig11_4():
         s *= 0.8
     parts.append("</g>")
     body.append("".join(parts))
-    st = Stack(PHRASE, 464, 116, 26, anchor="middle")
+    st = Stack("勢いよく進む", 464, 116, 26, anchor="middle")
     st.add(fill=NAVY, stroke=NAVY, sw=6).add(fill=WHITE, stroke=WHITE, sw=3).add(fill=RED)
     defs.append(st.defs)
     body.append(f'<g transform="translate(464 116) skewX(-18) translate(-464 -116)">{st.body()}</g>')
@@ -1458,7 +1478,7 @@ def fig11_4():
 
 UME_LAYERS = [
     ("縁", "紺。塗り＋線 8", 8),
-    ("塗り", "小さな「ぬま」の札（紺の地に黄の字。24×28、字の大きさ 12）", 0),
+    ("塗り", "小さな「わは」の札（紺の地に黄の字。24×28、字の大きさ 12）", 0),
 ]
 SPHERE = (40, 24, 16)   # 列・行・字の大きさ
 
@@ -1486,7 +1506,7 @@ def fig12_2():
     return lines
 
 
-BOX_WORD = "ぬまの地図"
+BOX_WORD = "きっちり枠"
 
 
 def box_lines(cells_per_kana):
@@ -1523,7 +1543,7 @@ def fig12_3():
     save("fig12-3_box.svg", svg(W, H, "".join(body)))
 
 
-SPIRAL_TEXT = "ぬまにハマると、ぬけられない。" * 7
+SPIRAL_TEXT = "ぐるぐるまわる、すいこまれる。" * 7
 
 
 def fig12_4():
@@ -1558,7 +1578,7 @@ def fig13_1():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     xs = [140, 340, 480]
     for i, (size, k) in enumerate(SIZE_PANELS):
-        st = stack_layers(Stack(WORD, xs[i], 138 if size > 60 else 124, size, anchor="middle"), MULTI_LAYERS, k)
+        st = stack_layers(Stack(W_RIM, xs[i], 138 if size > 60 else 124, size, anchor="middle"), MULTI_LAYERS, k)
         defs.append(st.defs)
         body.append(st.body())
         widths = "・".join(f"{sw * k:g}" for *_, sw in MULTI_LAYERS if sw)
@@ -1577,7 +1597,7 @@ def fig13_2():
         sky, pic = scene(x0, 8, 176, 150, f"sky132_{i}", band=0.6, yellow=0.8)   # 橙の帯を字の頭に重ねる
         defs.append(sky)
         body.append(f'<g data-art="1">{pic}</g>')
-        st = Stack(WORD, x0 + 88, 110, 64, anchor="middle")
+        st = Stack(W_PHOTO, x0 + 88, 110, 64, anchor="middle")
         if i == 1:
             st.add(fill=INK, dx=5, dy=5, filter="b132", extra='opacity="0.7"')
         if i == 2:
@@ -1596,7 +1616,7 @@ def fig14_1():
     W, H = 560, 230
     defs = [GRAD_DEFS, blur_filter("b141", 6), dots("d141", 10, 2, None, NAVY)]
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
-    st = Stack(WORD, 132, 140, 96, anchor="middle")
+    st = Stack(W_RIM, 132, 140, 96, anchor="middle")
     cid = "c141"
     defs.append(f'<clipPath id="{cid}"><use href="#{st.id}"/></clipPath>')
     st.add(fill="#ff9f1c", stroke="#ff9f1c", sw=34, filter="b141")
@@ -1608,7 +1628,7 @@ def fig14_1():
     defs.append(st.defs)
     body.append(st.body())
     body.append(text(132, H - 14, "全部のせ（八層）", 18, SANS, INK, "middle"))
-    st = Stack(WORD, 412, 140, 96, anchor="middle")
+    st = Stack(W_RIM, 412, 140, 96, anchor="middle")
     st.add(fill=NAVY, stroke=NAVY, sw=22).add(fill=WHITE, stroke=WHITE, sw=10).add(fill="url(#g_fill)")
     defs.append(st.defs)
     body.append(st.body())
@@ -1638,7 +1658,7 @@ def fig14_2():
         for c in range(4):
             cx = 120 + c * 124
             size = THUMB if c == 3 else 50
-            st = Stack(WORD, cx, y - (14 if c == 3 else 0), size, anchor="middle")
+            st = Stack(W_RIM, cx, y - (14 if c == 3 else 0), size, anchor="middle")
             for col, sw in layers:
                 if sw:
                     st.add(fill=col, stroke=col, sw=sw * size / 50)
@@ -1671,8 +1691,8 @@ def fig15_1():
     for i, label in enumerate(steps):
         cx = 96 + (i % 3) * 184
         cy = 100 + (i // 3) * 160
-        st = Stack(WORD, cx - (3 if i >= 4 else 0), cy, 60, anchor="middle")
-        k = 60 / 76
+        st = Stack(W_HERO, cx - (3 if i >= 4 else 0), cy, 48, anchor="middle")
+        k = 48 / 76
         if i >= 5:
             st.add(fill=INK, stroke=INK, sw=22 * k, dx=12 * k, dy=14 * k, filter="b151", extra='opacity="0.35"')
         if i >= 4:
@@ -1690,6 +1710,42 @@ def fig15_1():
 
 def fig15_2():
     code_figure("shiage.svg", "fig15-2_shiage.svg")
+
+
+def fig16_1():
+    """AI に頼んだ一往復。code/ai/ の三つの HTML（返ってきたまま）から、見出しの絵だけを取り出して並べる。"""
+    here = _HERE / "ai"
+    W, H = 560, 560
+    body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
+    # 1 枚め：あいまいに頼んだもの。字は HTML、絵は SVG。動きが終わったあとの姿を描く
+    src = (here / "ai_1.html").read_text(encoding="utf-8")
+    art = re.search(r"<svg[^>]*>(.*?)</svg>", src, re.S)[1]
+    for cls, attrs in (("trail", 'fill="none" stroke="#25206b" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.1 15"'),
+                       ("spark", 'fill="none" stroke="#df2b2b" stroke-width="7" stroke-linecap="round"')):
+        art = art.replace(f'class="{cls}"', attrs)
+    art = re.sub(r'\bid="[^"]*"', "", re.sub(r"<!--.*?-->", "", art, flags=re.S))
+    letters = ""
+    for cls, x, y, s, r, ch in re.findall(r'<span( class="raku")? style="--x:(\d+);--y:(\d+);--s:(\d+)(?:;--r:(-?\d+)deg)?">(.)</span>', src):
+        x, y, s, r = float(x), float(y), float(s), float(r or 0)
+        # 行の高さ 1 の箱の中の、ベースラインの位置（フォントの上端 1.16・下端 0.288）
+        letters += (f'<text x="{x:g}" y="{y + s * 0.936:.1f}" font-size="{s:g}" font-family="{SANS}" font-weight="900" '
+                    f'fill="{"#df2b2b" if cls else "#25206b"}" transform="rotate({r:g} {x + s / 2:g} {y + s * 0.97:.1f})">{ch}</text>')
+    body.append('<rect x="60" y="12" width="440" height="152" rx="6" fill="#ffd02e"/>')
+    body.append(f'<g data-art="1" transform="translate(108 18) scale(0.29)">{letters}{art}</g>')
+    body.append(text(W / 2, 188, "1 「楽しい感じで」とだけ頼んだ", 18, SANS, INK, "middle"))
+    # 2・3 枚め：頼み方の型で頼んだもの、つまみの言葉で言い直したもの
+    for i, (name, label) in enumerate([("ai_2.html", "2 頼み方の型を埋めて頼んだ"), ("ai_3.html", "3 つまみの言葉で言い直した")]):
+        src = (here / name).read_text(encoding="utf-8")
+        art = re.sub(r"<!--.*?-->", "", re.search(r"<svg[^>]*>(.*?)</svg>", src, re.S)[1], flags=re.S)
+        art = art.replace('class="word"', f'font-family="{SANS}" font-size="76" font-weight="900"')
+        art = art.replace('class="edge"', 'stroke-linejoin="round" stroke-linecap="round"')
+        for k in ("word", "fill", "blur"):
+            art = art.replace(f'id="{k}"', f'id="{k}16{i}"').replace(f"#{k}", f"#{k}16{i}")
+        y = 200 + i * 180
+        body.append(f'<rect x="60" y="{y}" width="440" height="142" rx="6" fill="#F6EFDF" stroke="{LIGHT}" stroke-width="1"/>')
+        body.append(f'<g data-art="1" transform="translate(66 {y - 6}) scale(0.82)">{art}</g>')
+        body.append(text(W / 2, y + 166, label, 18, SANS, INK, "middle"))
+    save("fig16-1_round.svg", svg(W, H, "".join(body)))
 
 
 if __name__ == "__main__":
@@ -1748,6 +1804,7 @@ if __name__ == "__main__":
     fig14_2()
     fig15_1()
     fig15_2()
+    fig16_1()
     nodes = figA_1()
     em, asc, desc, advs, lows = figA_2()
     fixed_y = figA_3()

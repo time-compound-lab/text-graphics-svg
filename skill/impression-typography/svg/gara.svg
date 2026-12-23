@@ -3,7 +3,7 @@
   <defs>
     <text id="w" x="80" y="142" font-size="120"
       font-family="Noto Sans CJK JP"
-      font-weight="900">ぬま</text>
+      font-weight="900">陽気</text>
     <!-- 黄の地に赤の帯の札 -->
     <pattern id="stripe" width="12" height="12"
       patternUnits="userSpaceOnUse"

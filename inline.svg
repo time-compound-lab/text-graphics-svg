@@ -1,9 +1,9 @@
-<svg width="400" height="190"
+<svg width="440" height="190"
   xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <text id="w" x="80" y="142" font-size="120"
+    <text id="w" x="40" y="142" font-size="120"
       font-family="Noto Sans CJK JP"
-      font-weight="900">ぬま</text>
+      font-weight="900">レトロ</text>
     <clipPath id="in"><use href="#w"/></clipPath>
   </defs>
   <!-- 2・3 は字の内側だけ -->

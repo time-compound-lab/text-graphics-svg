@@ -3,17 +3,17 @@
   <defs>
     <text id="w" x="200" y="196" font-size="200"
       font-family="Noto Sans CJK JP" font-weight="900"
-      text-anchor="middle">ぬ</text>
+      text-anchor="middle">笑</text>
     <!-- 二段目は字の順を替える -->
     <pattern id="moji" width="24" height="28"
       patternUnits="userSpaceOnUse">
       <rect width="24" height="28" fill="#1d3557"/>
       <text x="0" y="11" font-size="12"
         font-family="Noto Sans CJK JP"
-        font-weight="700" fill="#ffd23f">ぬま</text>
+        font-weight="700" fill="#ffd23f">わは</text>
       <text x="0" y="25" font-size="12"
         font-family="Noto Sans CJK JP"
-        font-weight="700" fill="#ffd23f">まぬ</text>
+        font-weight="700" fill="#ffd23f">はわ</text>
     </pattern>
   </defs>
   <use href="#w" fill="#1d3557" stroke="#1d3557"

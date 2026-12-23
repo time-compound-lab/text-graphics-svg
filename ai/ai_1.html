@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>もっと楽しく</title>
+<style>
+  :root {
+    --bg: #ffd02e;
+    --ink: #25206b;
+    --red: #df2b2b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: var(--bg);
+    overflow-x: hidden;
+  }
+  .wrap {
+    width: min(96vw, 1200px);
+    container-type: inline-size;
+  }
+  /* 1200 x 480 の座標を、HTML の字と SVG で共有する */
+  .stage {
+    --u: calc(100cqw / 1200);
+    position: relative;
+    width: 100%;
+    height: calc(480 * var(--u));
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1 {
+    margin: 0;
+    font-family: "Noto Sans CJK JP", "Noto Sans JP", "Hiragino Sans", sans-serif;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  h1 span {
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: 1em;
+    font-size: calc(var(--s) * var(--u));
+    line-height: 1;
+    rotate: var(--r, 0deg);
+    transform-origin: 50% 97%;
+  }
+  h1 .raku { color: var(--red); }
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .trail {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 15;
+  }
+  .spark {
+    fill: none;
+    stroke: var(--red);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <h1><span style="--x:30;--y:264;--s:170;--r:-6deg">も</span><span style="--x:180;--y:264;--s:170;--r:5deg">っ</span><span style="--x:325;--y:235;--s:200;--r:-4deg">と</span><span class="raku" style="--x:500;--y:125;--s:300;--r:3deg">楽</span><span style="--x:775;--y:206;--s:230;--r:-3deg">し</span><span style="--x:950;--y:186;--s:250">く</span></h1>
+
+    <svg viewBox="0 0 1200 480" aria-hidden="true">
+      <!-- ボールの通り道 -->
+      <g id="trails">
+        <path class="trail" d="M10 150 Q75 130 115 258"/>
+        <path class="trail" d="M115 258 Q190 90 265 308"/>
+        <path class="trail" d="M265 308 Q345 50 425 232"/>
+        <path class="trail" d="M425 232 Q540 -70 650 124"/>
+        <path class="trail" d="M650 124 Q765 -50 840 206"/>
+        <path class="trail" d="M840 206 C930 -90 1340 60 1112 318"/>
+      </g>
+
+      <!-- 着地のはじけ -->
+      <g id="sparks">
+        <path class="spark" d="M78 266l-17-10M152 260l15-13"/>
+        <path class="spark" d="M228 316l-17-9M302 314l16-11"/>
+        <path class="spark" d="M388 240l-17-10M462 236l16-12"/>
+        <path class="spark" d="M606 130l-22-13M694 128l21-15"/>
+        <path class="spark" d="M803 214l-17-10M878 212l17-11"/>
+      </g>
+
+      <!-- 「く」の目 -->
+      <g id="eye">
+        <circle cx="1067" cy="272" r="14" fill="#fff"/>
+        <circle cx="1072" cy="275" r="7" fill="#25206b"/>
+      </g>
+
+      <!-- ボール。動かないときは「く」の口の中 -->
+      <g id="ball" transform="translate(1112 318)">
+        <circle r="22" fill="#fff" stroke="#25206b" stroke-width="6"/>
+        <path d="M-17 -9Q0 5 17 -9" fill="none" stroke="#df2b2b" stroke-width="7"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const ball = document.getElementById('ball');
+  const letters = [...stage.querySelectorAll('h1 span')];
+  const trails = [...document.querySelectorAll('#trails path')];
+  const sparks = [...document.querySelectorAll('#sparks path')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const times = [380, 460, 500, 620, 560, 950];
+  let frame = 0;
+
+  const show = (el, on) => { el.style.opacity = on ? 1 : 0; };
+
+  function squash(el, depth) {
+    el.animate([
+      { transform: 'scale(1, 1)' },
+      { transform: `scale(${1 + depth * 0.6}, ${1 - depth})`, offset: 0.2 },
+      { transform: `scale(${1 - depth * 0.3}, ${1 + depth * 0.5})`, offset: 0.5 },
+      { transform: 'scale(1.03, 0.97)', offset: 0.75 },
+      { transform: 'scale(1, 1)' }
+    ], { duration: 520, easing: 'ease-out' });
+  }
+
+  function play() {
+    if (calm.matches) return;
+    cancelAnimationFrame(frame);
+    trails.forEach(t => show(t, false));
+    sparks.forEach(s => show(s, false));
+
+    let hop = 0;
+    let start = null;
+
+    function tick(now) {
+      if (start === null) start = now;
+      const t = Math.min((now - start) / times[hop], 1);
+      const path = trails[hop];
+      // 山の上でゆっくり、着地の前後で速く
+      const p = t + Math.sin(2 * Math.PI * t) * 0.07;
+      const pt = path.getPointAtLength(path.getTotalLength() * p);
+      ball.setAttribute('transform',
+        `translate(${pt.x} ${pt.y}) rotate(${(hop + t) * 360})`);
+
+      if (t === 1) {
+        show(path, true);
+        if (sparks[hop]) show(sparks[hop], true);
+        squash(letters[hop], hop === 3 ? 0.24 : 0.3);
+        hop++;
+        start = now;
+        if (hop === trails.length) {
+          // 食べたあと、みんなで順に跳ねる
+          letters.forEach((el, i) => el.animate([
+            { translate: '0 0' },
+            { translate: '0 -0.14em', offset: 0.4 },
+            { translate: '0 0' }
+          ], { duration: 420, delay: 450 + i * 70, easing: 'ease-in-out' }));
+          const jump = { duration: 420, delay: 450 + 5 * 70, easing: 'ease-in-out' };
+          ['eye', 'ball'].forEach(id => document.getElementById(id).animate([
+            { translate: '0 0' },
+            { translate: '0 -35px', offset: 0.4 },
+            { translate: '0 0' }
+          ], jump));
+          return;
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  stage.addEventListener('click', play);
+  document.fonts.ready.then(play);
+})();
+</script>
+</body>
+</html>

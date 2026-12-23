@@ -8,7 +8,7 @@
       font-family="Noto Sans CJK JP"
       font-weight="900">
       <textPath href="#arc" startOffset="50%"
-        text-anchor="middle">ぬまにハマる</textPath>
+        text-anchor="middle">わくわくする</textPath>
     </text>
   </defs>
   <use href="#w" fill="#1d3557" stroke="#1d3557"

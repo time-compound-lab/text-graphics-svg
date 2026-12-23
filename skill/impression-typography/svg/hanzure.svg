@@ -3,7 +3,7 @@
   <defs>
     <text id="w" x="80" y="138" font-size="120"
       font-family="Noto Sans CJK JP"
-      font-weight="900">ぬま</text>
+      font-weight="900">古い</text>
   </defs>
   <!-- 二枚の版を、逆の向きへ -->
   <use href="#w" x="-4" y="-3" fill="#3ddcf2"

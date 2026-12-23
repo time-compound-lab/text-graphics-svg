@@ -3,7 +3,7 @@
   <defs>
     <text id="w" x="55" y="128" font-size="110"
       font-family="Noto Sans CJK JP"
-      font-weight="900">ぬま</text>
+      font-weight="900">元気</text>
   </defs>
   <!-- 下の層から順に書く -->
   <use href="#w" fill="#1d3557" stroke="#1d3557"

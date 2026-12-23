@@ -3,7 +3,7 @@
   <defs>
     <text id="w" x="80" y="136" font-size="120"
       font-family="Noto Sans CJK JP"
-      font-weight="400">ぬま</text>
+      font-weight="400">特別</text>
     <filter id="far" x="-30%" y="-50%"
       width="160%" height="200%">
       <feGaussianBlur stdDeviation="10"/>
