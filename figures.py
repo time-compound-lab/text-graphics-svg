@@ -459,7 +459,7 @@ def deco_tile(name, x, y, size):
     elif name == "ネオン":
         st.add(stroke=CYAN, sw=6, filter="f_glow").add(stroke=CYAN, sw=3).add(stroke=WHITE, sw=1)
     elif name == "版ずれ":
-        st.add(fill="#00b4d8", dx=-3, dy=-2, blend="multiply").add(fill="#ff4d8d", dx=3, dy=2, blend="multiply")
+        st.add(fill=CYAN_INK, dx=-3, dy=-2, blend="multiply").add(fill=PINK_INK, dx=3, dy=2, blend="multiply")
     return st
 
 
@@ -654,6 +654,7 @@ INLINE_LAYERS = [
 ]
 OUTLINE_SW = 4          # 図4-1 の中抜きの線の幅
 INLINE_GOOD = (6, 2)    # 縁の帯（線の幅）6・光の筋 2
+INLINE_SMALL = (3.6, 1.2)   # 図4-4：字の大きさ 72 に合わせて、120 用の 6・2 を 0.6 倍にする（4.6 節の決まり）
 INLINE_DEEP = (14, 4)   # 図4-3 だめな例
 
 
@@ -732,7 +733,7 @@ def fig4_4():
             st.add(fill=NAVY, stroke=NAVY, sw=14)
             cid = "c44"
             defs.append(f'<clipPath id="{cid}"><use href="#{st.id}"/></clipPath>')
-            inline_layers(st, cid, *INLINE_GOOD)
+            inline_layers(st, cid, *INLINE_SMALL)
         defs.append(st.defs)
         body.append(st.body())
         body.append(text(cx, H - 16, label, 18, SANS, INK, "middle"))
@@ -834,7 +835,8 @@ def fig5_4():
     save("fig5-4_same_dir.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
-GOLD = [(0, "#fff4c2"), (0.5, "#c88a00"), (0.5, "#ffe27a"), (1, "#8a5a00")]
+# 両端の止まりは、字の形の上の端（箱の約 0.24）と下の端（約 0.85）に置く。0 と 1 では、明るい金が字に出ない（5.4 節）
+GOLD = [(0.24, "#fff4c2"), (0.5, "#c88a00"), (0.5, "#ffe27a"), (0.85, "#8a5a00")]
 
 
 def fig5_5():
@@ -1129,14 +1131,14 @@ def fig8_4():
     """だめな例：奥行きが深すぎる。"""
     W, H = 560, 220
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
-    for i, d in enumerate(DEPTHS):
+    for i, d in enumerate(reversed(DEPTHS)):   # ほかの図と同じく、左がだめ・右が直し
         cx = 140 + i * 270 - d / 2
         st = Stack(WORD, cx, 112, DEPTH_SIZE, anchor="middle")
         st.extrude(d, d, d, lambda t: mix(OSHI_FRONT, OSHI_BACK, t), sw=2)
         st.add(fill=YELLOW)
         defs.append(st.defs)
         body.append(st.body())
-        label = f"直し：奥行き {d}" if i == 0 else f"だめ：奥行き {d}"
+        label = f"直し：奥行き {d}" if d == DEPTHS[0] else f"だめ：奥行き {d}"
         body.append(text(140 + i * 270, H - 16, label, 18, SANS, INK, "middle"))
     save("fig8-4_depth.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
@@ -1260,7 +1262,8 @@ HAN_LAYERS = [
     ("版 1", "水色の塗り。左上へ 4・3 ずらす。乗算", 0),
     ("版 2", "桃色の塗り。右下へ 4・3 ずらす。乗算", 0),
 ]
-CYAN_INK, PINK_INK = "#00b4d8", "#ff4d8d"
+# 紙（白黒）でも二枚の版が見分けられるように、明るさを 50 以上離す（水色 175・桃色 123）
+CYAN_INK, PINK_INK = "#3ddcf2", "#f53d7d"
 SHIFTS = [1, 4, 12]
 
 
