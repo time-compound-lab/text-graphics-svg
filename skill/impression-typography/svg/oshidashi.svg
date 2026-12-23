@@ -5,7 +5,7 @@
       font-family="Noto Sans CJK JP"
       font-weight="900">ぬま</text>
   </defs>
-  <!-- 奥の写しから。右下へ 2 ずつ、奥ほど暗い -->
+  <!-- 奥の写しから。奥ほど暗い -->
   <g stroke-width="4" stroke-linejoin="round">
     <use href="#w" x="12" y="12"
          fill="#5a3300" stroke="#5a3300"/>

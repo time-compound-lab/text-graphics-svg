@@ -5,7 +5,7 @@
       font-family="Noto Sans CJK JP"
       font-weight="900">ぬま</text>
   </defs>
-  <!-- 二枚の版を、逆の向きに 4 と 3 ずらす -->
+  <!-- 二枚の版を、逆の向きへ -->
   <use href="#w" x="-4" y="-3" fill="#00b4d8"
        style="mix-blend-mode:multiply"/>
   <use href="#w" x="4" y="3" fill="#ff4d8d"

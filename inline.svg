@@ -6,7 +6,7 @@
       font-weight="900">ぬま</text>
     <clipPath id="in"><use href="#w"/></clipPath>
   </defs>
-  <!-- 下の層から順に。2・3 は字の内側だけに出す -->
+  <!-- 2・3 は字の内側だけ -->
   <use href="#w" fill="#e63946"/>
   <use href="#w" fill="none" stroke="#ffffff"
        stroke-width="10" stroke-linejoin="round"

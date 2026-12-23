@@ -1,31 +1,29 @@
 # outline.py：字を SVG の path（輪郭）にする
-# 使い方（フォントのファイルと字を渡す）：
-#   python outline.py font.otf 字 > out.svg
+# 使い方（フォントのファイル・字・大きさ・x・y）：
+#   python outline.py font.otf ぬま 120 44 142
 import sys
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
 
-NS = "http://www.w3.org/2000/svg"
 
-
-def glyph_path(font_file, ch):
+def word_path(font_file, word, size, x, y):
     font = TTFont(font_file)
     gs = font.getGlyphSet()
-    name = font.getBestCmap()[ord(ch)]
-    pen = SVGPathPen(gs)
-    gs[name].draw(pen)
-    em = font["head"].unitsPerEm  # 1 em の単位数
-    asc = font["OS/2"].sTypoAscender  # em の上端
-    return pen.getCommands(), gs[name].width, em, asc
+    cmap = font.getBestCmap()
+    s = size / font["head"].unitsPerEm  # 縮める割合
+    pen = SVGPathPen(gs, ntos=lambda v: f"{v:.2f}")
+    for ch in word:
+        glyph = gs[cmap[ord(ch)]]
+        # 上下を裏返し、(x, y) に置く
+        flip = (s, 0, 0, -s, x, y)
+        glyph.draw(TransformPen(pen, flip))
+        x += glyph.width * s  # 次の字は送り幅だけ右
+    return pen.getCommands()
 
 
 if __name__ == "__main__":
-    font_file, ch = sys.argv[1], sys.argv[2]
-    d, adv, em, asc = glyph_path(font_file, ch)
-    size = 200  # 字の大きさ（px）
-    s = size / em
-    print(f'<svg xmlns="{NS}"'
-          f' width="{adv*s:.0f}" height="{size}">')
-    print(f'<path transform="translate(0 {asc*s:.1f})'
-          f' scale({s} {-s})" d="{d}"/>')
-    print('</svg>')
+    font_file, word = sys.argv[1], sys.argv[2]
+    size, x, y = (float(v) for v in sys.argv[3:6])
+    d = word_path(font_file, word, size, x, y)
+    print(f'<path id="w" d="{d}"/>')

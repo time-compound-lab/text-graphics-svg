@@ -4,7 +4,7 @@
     <text id="w" x="44" y="142" font-size="120"
       font-family="Noto Sans CJK JP"
       font-weight="900">ぬま</text>
-    <!-- 12×12 の札に、黄の地と赤の帯。45 度回す -->
+    <!-- 黄の地に赤の帯の札 -->
     <pattern id="stripe" width="12" height="12"
       patternUnits="userSpaceOnUse"
       patternTransform="rotate(45)">

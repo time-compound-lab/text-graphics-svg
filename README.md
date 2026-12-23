@@ -11,7 +11,7 @@ Time & Compound Lab の本『文字で描く、文字を描く』（ベラ・フ
 
 ## 動かし方
 
-必要なもの：Python 3.9 以上と fontTools（`pip install fonttools`）、フォントの Noto Sans CJK JP と Noto Sans Mono（どちらも無料）。Python 3.12・fontTools 4.68 で動かして確かめました。フォントは fontconfig の `fc-match` で探します。`fc-match` が無いパソコン（Windows など）では、`NotoSansCJKjp-Bold.otf` と `NotoSansMono-Regular.ttf` を `figures.py` と同じ場所に置いてください。SVG をブラウザで開くだけなら、Python は要りません
+必要なもの：Python 3.9 以上と fontTools（`pip install fonttools`）、フォントの Noto Sans CJK JP と Noto Sans Mono（どちらも無料）。Python 3.12・fontTools 4.68 で動かして確かめました。フォントは fontconfig の `fc-match` で探します。`fc-match` が無いパソコン（Windows など）では、`NotoSansCJKjp-Bold.otf` と `NotoSansMono-Regular.ttf` を `figures.py` と同じ場所に置いてください。SVG をブラウザで開くだけなら、Python は要りません（字の形を本と同じにするには、Noto Sans CJK JP の Black と Regular を入れてください）
 
 例：
 

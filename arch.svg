@@ -1,7 +1,7 @@
 <svg width="400" height="190"
   xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <!-- 字が乗る道。左の端から右の端へ -->
+    <!-- 字が乗る道 -->
     <path id="arc"
       d="M 30,170 A 260,260 0 0 1 370,170"/>
     <text id="w" font-size="50"
@@ -12,8 +12,8 @@
     </text>
   </defs>
   <use href="#w" fill="#1d3557" stroke="#1d3557"
-       stroke-width="16" stroke-linejoin="round"/>
+       stroke-width="14" stroke-linejoin="round"/>
   <use href="#w" fill="#ffffff" stroke="#ffffff"
-       stroke-width="8" stroke-linejoin="round"/>
+       stroke-width="7" stroke-linejoin="round"/>
   <use href="#w" fill="#e63946"/>
 </svg>

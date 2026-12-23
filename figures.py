@@ -16,10 +16,9 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.ttLib import TTFont
 
-sys.path.insert(0, str(Path(__file__).parent))
-from outline import glyph_path  # noqa: E402
 
 _HERE = Path(__file__).resolve().parent
 # 図は、このファイルが code/ の中にあればその隣の images/ に、そうでなければ同じ場所の images/ に書く
@@ -53,6 +52,16 @@ def font_file(family: str, style: str, name: str) -> str:
 
 SANS_BOLD = font_file(SANS, "Bold", "NotoSansCJKjp-Bold.otf")
 MONO_FILE = font_file(MONO, "", "NotoSansMono-Regular.ttf")
+
+
+def glyph_path(path: str, ch: str):
+    """字 ch の輪郭（フォントの単位のまま）・送り幅・1 em の単位数・em の上端"""
+    font = TTFont(path)
+    gs = font.getGlyphSet()
+    name = font.getBestCmap()[ord(ch)]
+    pen = SVGPathPen(gs)
+    gs[name].draw(pen)
+    return pen.getCommands(), gs[name].width, font["head"].unitsPerEm, font["OS/2"].sTypoAscender
 
 
 def svg(w: int, h: int, body: str) -> str:
@@ -431,8 +440,8 @@ def deco_tile(name, x, y, size):
     if name == "袋文字":
         st.add(fill=NAVY, stroke=NAVY, sw=12).add(fill=RED)
     elif name == "多重袋文字":
-        st.add(fill=NAVY, stroke=NAVY, sw=26).add(fill=YELLOW, stroke=YELLOW, sw=17) \
-          .add(fill=WHITE, stroke=WHITE, sw=8).add(fill=RED)
+        st.add(fill=NAVY, stroke=NAVY, sw=15).add(fill=YELLOW, stroke=YELLOW, sw=10) \
+          .add(fill=WHITE, stroke=WHITE, sw=5).add(fill=RED)
     elif name == "中抜き":
         st.add(stroke=NAVY, sw=3)
     elif name == "グラデ塗り":
@@ -574,21 +583,21 @@ HOLE_STEPS = [(12, "外の線 12"), (30, "外の線 30"), (48, "外の線 48")]
 def fig3_4():
     """語全体で重ねるか、字ごとに重ねるか。"""
     W, H = 560, 200
-    size = 56
+    size = 60
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     panels = [("語全体", 0, False), (f"字ごと・字間 {TIGHT}".replace("-", "−"), TIGHT, True),
               (f"字ごと・字間 {SPACING}", SPACING, True)]
     for i, (label, sp, each) in enumerate(panels):
         cx = 96 + i * 184
         if not each:
-            st = stack_layers(Stack(WORD, cx, 120, size, anchor="middle"), MULTI_LAYERS, 0.75)
+            st = stack_layers(Stack(WORD, cx, 120, size, anchor="middle"), MULTI_LAYERS, 0.5)
             defs.append(st.defs)
             body.append(st.body())
         else:
             total = size * len(WORD) + sp * (len(WORD) - 1)
             x = cx - total / 2
             for ch in WORD:
-                st = stack_layers(Stack(ch, x, 120, size), MULTI_LAYERS, 0.75)
+                st = stack_layers(Stack(ch, x, 120, size), MULTI_LAYERS, 0.5)
                 defs.append(st.defs)
                 body.append(st.body())
                 x += size + sp
@@ -601,9 +610,9 @@ TIGHT = -14
 
 # 図3-5 の変種。縁の見える太さ（内から外へ）と色。線の幅は、内から順に見える太さを足して 2 倍にしたもの。
 VARIANTS = [
-    ("等しい段", [(4, RED), (4, WHITE), (4, NAVY)]),
-    ("外ほど太い", [(2, RED), (4, WHITE), (8, NAVY)]),
-    ("外を白に（シール）", [(4, NAVY), (8, WHITE)]),
+    ("等しい段", [(3, RED), (3, WHITE), (3, NAVY)]),
+    ("外ほど太い", [(2, RED), (3, WHITE), (6, NAVY)]),
+    ("外を白に（シール）", [(4, NAVY), (7, WHITE)]),
 ]
 
 
@@ -963,7 +972,7 @@ def fig6_4():
 
 # 第7章の重ねの表（code/kage.svg と同じ）。（名前, 中身, 線の幅）
 KAGE_LAYERS = [
-    ("影", "黒。塗り＋線 14。右下へ 8・8 ずらし、ぼかし 4、不透明度 0.45", 14),
+    ("影", "黒。塗り＋線 14。右下へ 8・8 ずらし、\\newline{}ぼかし 4、不透明度 0.45", 14),
     ("縁", "紺。塗り＋線 14", 14),
     ("塗り", "黄", 0),
 ]
@@ -986,8 +995,8 @@ def fig7_2():
     defs = [blur_filter("b72", 3)]
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, label in enumerate(["くっきりした影", "ぼかした影", f"長い影（{LONG_STEPS} 枚）"]):
-        cx = 96 + i * 184 - (8 if i == 2 else 0)
-        st = Stack(WORD, cx, 116, 66, anchor="middle")
+        cx = 96 + i * 184 - (15 if i == 2 else 0)   # 長い影は右下へ 40 伸びるので、左へ寄せて枠に収める
+        st = Stack(WORD, cx, 106, 66, anchor="middle")
         if i == 0:
             st.add(fill=NAVY, dx=5, dy=5)
         elif i == 1:
@@ -997,8 +1006,7 @@ def fig7_2():
                 st.add(fill="#c9b48a", dx=k, dy=k)
         st.add(fill=NAVY, stroke=NAVY, sw=6).add(fill=YELLOW)
         defs.append(st.defs)
-        body.append(f'<g clip-path="url(#cl72_{i})">{st.body()}</g>')
-        defs.append(f'<clipPath id="cl72_{i}"><rect x="{12 + i * 184}" y="8" width="168" height="150"/></clipPath>')
+        body.append(st.body())
         body.append(text(96 + i * 184, H - 16, label, 18, SANS, INK, "middle"))
     save("fig7-2_kinds.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
@@ -1339,8 +1347,8 @@ def fig10_4():
 # ---------------------------------------------------------------- 第11章　線に乗る文字とゆがみ
 
 ARCH_LAYERS = [
-    ("外の縁", "紺。塗り＋線 16", 16),
-    ("内の縁", "白。塗り＋線 8", 8),
+    ("外の縁", "紺。塗り＋線 14", 14),
+    ("内の縁", "白。塗り＋線 7", 7),
     ("塗り", "赤", 0),
 ]
 PHRASE = "ぬまにハマる"
@@ -1383,7 +1391,7 @@ def fig11_2():
     d2 = f"M {cx - r},{cy} A {r},{r} 0 1 1 {cx + r},{cy} A {r},{r} 0 1 1 {cx - r},{cy}"
     for i, (d, s, label, off) in enumerate([(d0, PHRASE, "アーチ", "50%"), (d1, PHRASE, "笑い", "50%"),
                                             (d2, "ぬまにハマる・" * 3, "円", "0")]):
-        dd, bb = on_path(f"p112_{i}", d, s, 22 if i < 2 else 17, off, "middle" if off == "50%" else "start", rims=(6, 3))
+        dd, bb = on_path(f"p112_{i}", d, s, 22 if i < 2 else 17, off, "middle" if off == "50%" else "start", rims=(5, 2.5))
         defs.append(dd)
         body.append(bb)
         body.append(text(96 + i * 184, H - 16, label, 18, SANS, INK, "middle"))
@@ -1394,9 +1402,9 @@ def fig11_3():
     """だめな例：道が短い・曲がりがきつい。右が直し。"""
     W, H = 560, 210
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
-    panels = [("だめ：道が短い", arc(96, 190, 70, 240, 300), "0", "start", 24, (8, 4)),
-              ("だめ：きつい曲がり", arc(280, 70, 36, 160, 20, sweep=0), "50%", "middle", 24, (12, 6)),
-              ("直し", arc(464, 200, 86, 205, 335), "50%", "middle", 24, (8, 4))]
+    panels = [("だめ：道が短い", arc(96, 190, 70, 240, 300), "0", "start", 24, (6, 3)),
+              ("だめ：きつい曲がり", arc(280, 82, 38, 212, -32, sweep=0), "50%", "middle", 24, (6, 3)),
+              ("直し", arc(464, 200, 86, 205, 335), "50%", "middle", 24, (6, 3))]
     for i, (label, d, off, anchor, size, rims) in enumerate(panels):
         dd, bb = on_path(f"p113_{i}", d, PHRASE, size, off, anchor, rims)
         defs.append(dd)
@@ -1417,7 +1425,7 @@ def fig11_4():
     """変種：波・遠ざかる・倒す。"""
     W, H = 560, 200
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
-    dd, bb = on_path("p114w", wave(16, 176, 112, 14, 1.5), PHRASE, 24, "50%", "middle", (8, 4))
+    dd, bb = on_path("p114w", wave(12, 180, 108, 10, 1), PHRASE, 24, "50%", "middle", (6, 3))
     defs.append(dd)
     body.append(bb)
     # 遠ざかる：字ごとに小さく、ベースラインを上げる
@@ -1434,7 +1442,7 @@ def fig11_4():
     parts.append("</g>")
     body.append("".join(parts))
     st = Stack(PHRASE, 464, 116, 26, anchor="middle")
-    st.add(fill=NAVY, stroke=NAVY, sw=8).add(fill=WHITE, stroke=WHITE, sw=4).add(fill=RED)
+    st.add(fill=NAVY, stroke=NAVY, sw=6).add(fill=WHITE, stroke=WHITE, sw=3).add(fill=RED)
     defs.append(st.defs)
     body.append(f'<g transform="translate(464 116) skewX(-18) translate(-464 -116)">{st.body()}</g>')
     for i, label in enumerate(["波に乗る", "遠ざかる", "斜めに倒す"]):

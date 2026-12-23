@@ -4,7 +4,7 @@
     <text id="w" x="44" y="138" font-size="120"
       font-family="Noto Sans CJK JP"
       font-weight="900">ぬま</text>
-    <!-- 影のぼかし。範囲を広げないと影の端が切れる -->
+    <!-- ぼかす範囲を広げておく -->
     <filter id="blur" x="-20%" y="-30%"
       width="140%" height="160%">
       <feGaussianBlur stdDeviation="4"/>

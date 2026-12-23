@@ -4,7 +4,7 @@
     <text id="w" x="200" y="196" font-size="200"
       font-family="Noto Sans CJK JP" font-weight="900"
       text-anchor="middle">ぬ</text>
-    <!-- 字の札。二段目は字の順を替え一字ずらす -->
+    <!-- 二段目は字の順を替える -->
     <pattern id="moji" width="24" height="28"
       patternUnits="userSpaceOnUse">
       <rect width="24" height="28" fill="#1d3557"/>
