@@ -873,7 +873,7 @@ def stripe(pid, tile, band, a=YELLOW, b=RED, angle=45):
 
 def dots(pid, tile=14, r=4, a=YELLOW, b=RED):
     return (f'<pattern id="{pid}" width="{tile}" height="{tile}" patternUnits="userSpaceOnUse">'
-            f'<rect width="{tile}" height="{tile}" fill="{a}"/>'
+            + (f'<rect width="{tile}" height="{tile}" fill="{a}"/>' if a else "") +   # a が None なら玉の間は透ける
             f'<circle cx="{tile / 4:g}" cy="{tile / 4:g}" r="{r}" fill="{b}"/>'
             f'<circle cx="{tile * 3 / 4:g}" cy="{tile * 3 / 4:g}" r="{r}" fill="{b}"/></pattern>')
 
@@ -998,12 +998,12 @@ def fig7_2():
         cx = 96 + i * 184 - (15 if i == 2 else 0)   # 長い影は右下へ 40 伸びるので、左へ寄せて枠に収める
         st = Stack(WORD, cx, 106, 66, anchor="middle")
         if i == 0:
-            st.add(fill=NAVY, dx=5, dy=5)
+            st.add(fill=NAVY, stroke=NAVY, sw=6, dx=5, dy=5)
         elif i == 1:
-            st.add(fill=INK, dx=6, dy=6, filter="b72", extra='opacity="0.5"')
+            st.add(fill=INK, stroke=INK, sw=6, dx=6, dy=6, filter="b72", extra='opacity="0.5"')
         else:
             for k in range(LONG_STEPS, 0, -1):
-                st.add(fill="#c9b48a", dx=k, dy=k)
+                st.add(fill="#c9b48a", stroke="#c9b48a", sw=6, dx=k, dy=k)
         st.add(fill=NAVY, stroke=NAVY, sw=6).add(fill=YELLOW)
         defs.append(st.defs)
         body.append(st.body())
@@ -1024,7 +1024,7 @@ def fig7_3():
     for i, (label, d, blur, op, fill) in enumerate(panels):
         cx = 96 + i * 184 - 6
         st = Stack(WORD, cx, 112, 66, anchor="middle")
-        st.add(fill=INK, dx=d, dy=d, filter="b73" if blur else None, extra=f'opacity="{op}"')
+        st.add(fill=INK, stroke=INK, sw=6, dx=d, dy=d, filter="b73" if blur else None, extra=f'opacity="{op}"')
         st.add(fill=NAVY, stroke=NAVY, sw=6).add(fill=fill)
         defs.append(st.defs)
         body.append(st.body())
@@ -1049,7 +1049,7 @@ def fig7_4():
         st = Stack(WORD, cx - (16 if i == 0 else 0), base, 66, anchor="middle")
         if i == 0:
             k, s = FLOOR
-            st.add(fill=INK, filter="b74", extra=f'opacity="0.35" transform="matrix(1 0 {-s} {-k} {s * base:g} {(1 + k) * base:g})"')
+            st.add(fill=INK, stroke=INK, sw=6, filter="b74", extra=f'opacity="0.35" transform="matrix(1 0 {-s} {-k} {s * base:g} {(1 + k) * base:g})"')
             st.add(fill=NAVY, stroke=NAVY, sw=6).add(fill=YELLOW)
         elif i == 1:
             st.add(fill=INK, stroke=INK, sw=16, dx=3, dy=4, filter="b74s", extra='opacity="0.35"')
@@ -1156,7 +1156,7 @@ def fig8_5():
             st.extrude(9, 9, 9, lambda t: mix(OSHI_FRONT, OSHI_BACK, t), sw=2)
             st.add(fill=NAVY, stroke=NAVY, sw=4).add(fill=YELLOW)
         else:
-            st.add(fill=INK, dx=16, dy=16, filter="b85", extra='opacity="0.45"')
+            st.add(fill=INK, stroke=INK, sw=2, dx=16, dy=16, filter="b85", extra='opacity="0.45"')
             st.extrude(9, 9, 9, lambda t: mix(OSHI_FRONT, OSHI_BACK, t), sw=2)
             st.add(fill=YELLOW)
         defs.append(st.defs)
@@ -1549,12 +1549,12 @@ SIZE_PANELS = [(120, 1.0), (40, 1.0), (40, 1 / 3)]   # （字の大きさ, 縁�
 
 
 def fig13_1():
-    """字の大きさと縁：大きな字の縁を、小さな字にそのまま使うと、縁が字を食う。"""
-    W, H = 560, 230
+    """字の大きさと縁：大きな字の縁を、小さな字にそのまま使うと、穴が埋まり、縁が字に勝つ。"""
+    W, H = 560, 240
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     xs = [140, 340, 480]
     for i, (size, k) in enumerate(SIZE_PANELS):
-        st = stack_layers(Stack(WORD, xs[i], 150 if size > 60 else 128, size, anchor="middle"), MULTI_LAYERS, k)
+        st = stack_layers(Stack(WORD, xs[i], 138 if size > 60 else 124, size, anchor="middle"), MULTI_LAYERS, k)
         defs.append(st.defs)
         body.append(st.body())
         widths = "・".join(f"{sw * k:g}" for *_, sw in MULTI_LAYERS if sw)
@@ -1590,7 +1590,7 @@ def fig13_2():
 def fig14_1():
     """全部のせと、引いたもの。"""
     W, H = 560, 230
-    defs = [GRAD_DEFS, blur_filter("b141", 6), dots("d141", 10, 2.5, YELLOW, RED)]
+    defs = [GRAD_DEFS, blur_filter("b141", 6), dots("d141", 10, 2, None, NAVY)]
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     st = Stack(WORD, 132, 140, 96, anchor="middle")
     cid = "c141"
