@@ -195,8 +195,10 @@ def figA_2():
     for ch in "Ag字":
         d, adv, _, _ = glyph_path(SANS_BOLD, ch)
         advs.append(adv)
-        body.append(f'<rect x="{x:.1f}" y="{top:.1f}" width="{adv * s:.1f}" height="{(asc - desc) * s:.1f}" '
-                    f'fill="none" stroke="{LIGHT}" stroke-width="1" stroke-dasharray="4 3"/>')
+        # 箱の縦の辺。隣の箱との境は一本だけ引く（二度引くと、破線の切れ目が埋まって実線に見える）
+        for ex in ([x, x + adv * s] if ch == "A" else [x + adv * s]):
+            body.append(f'<line x1="{ex:.1f}" y1="{top:.1f}" x2="{ex:.1f}" y2="{bottom:.1f}" '
+                        f'stroke="{GRAY}" stroke-width="1" stroke-dasharray="4 3"/>')
         body.append(f'<path transform="translate({x:.1f} {base:.1f}) scale({s} {-s})" d="{d}" fill="{INK}"/>')
         body.append(text(x + adv * s / 2, label_y, f"{adv}", 18, SANS, GRAY, "middle"))
         x += adv * s
@@ -307,8 +309,6 @@ GRAD_DEFS = (
     f'<stop offset="0" stop-color="{RED}"/><stop offset="1" stop-color="{NAVY}"/></linearGradient>'
     f'<pattern id="p_stripe" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
     f'<rect width="8" height="8" fill="{YELLOW}"/><rect width="4" height="8" fill="{RED}"/></pattern>'
-    f'<filter id="f_glow" x="-30%" y="-30%" width="160%" height="160%">'
-    f'<feGaussianBlur stdDeviation="5"/></filter>'
     f'<filter id="f_soft" x="-30%" y="-30%" width="160%" height="160%">'
     f'<feGaussianBlur stdDeviation="3"/></filter>'
 )
@@ -436,7 +436,8 @@ DECOS = [
 
 
 def deco_tile(name, x, y, size):
-    st = Stack(WORD, x, y, size, anchor="middle")
+    # ネオンだけは、管に見えるように並の太さの字にする（第9章）
+    st = Stack(WORD, x, y, size, weight=400 if name == "ネオン" else BLACK_W, anchor="middle")
     if name == "袋文字":
         st.add(fill=NAVY, stroke=NAVY, sw=12).add(fill=RED)
     elif name == "多重袋文字":
@@ -457,7 +458,7 @@ def deco_tile(name, x, y, size):
     elif name == "シェード":
         st.extrude(9, 9, 9, lambda t: mix("#e0a100", "#6b3d00", t)).add(fill=YELLOW)
     elif name == "ネオン":
-        st.add(stroke=CYAN, sw=6, filter="f_glow").add(stroke=CYAN, sw=3).add(stroke=WHITE, sw=1)
+        neon(st)   # 図9-1 と同じ作り（にじみ二枚・白に近い管）
     elif name == "版ずれ":
         st.add(fill=CYAN_INK, dx=-3, dy=-2, blend="multiply").add(fill=PINK_INK, dx=3, dy=2, blend="multiply")
     return st
@@ -469,7 +470,7 @@ def fig2_1():
     cw, chh, gap = 130, 132, 8
     W = cols * cw + (cols + 1) * gap
     H = rows * chh + (rows + 1) * gap
-    defs = [GRAD_DEFS, f'<path id="arch" d="M 12,92 Q 65,10 118,92"/>']
+    defs = [GRAD_DEFS, NEON_DEFS, f'<path id="arch" d="M 12,92 Q 65,10 118,92"/>']
     body = [f'<rect width="{W}" height="{H}" fill="{WHITE}"/>']
     for i, (fam, name, knob, ch) in enumerate(DECOS):
         x = gap + (i % cols) * (cw + gap)

@@ -3,6 +3,7 @@
   <style>
     .draw {
       fill: none;
+      stroke-linecap: round;
       stroke-dasharray: 400;
       stroke-dashoffset: 400;
       animation: draw 2s linear forwards;
