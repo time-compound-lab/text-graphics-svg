@@ -889,9 +889,9 @@ def check(pid, tile=16, a=WHITE, b=RED):
             f'height="{h:g}" fill="{b}"/></pattern>')
 
 
-def scene(x, y, w, h, gid):
-    """写真の代わりに描いた夕焼けの海。左上が (x, y)。"""
-    sky = lin(gid, [(0, "#2b2d6e"), (0.45, "#e8572a"), (0.62, "#ffd23f")])
+def scene(x, y, w, h, gid, band=0.45, yellow=0.62):
+    """写真の代わりに描いた夕焼けの海。左上が (x, y)。band は空の橙の帯、yellow は黄に変わり切る高さ（空の中の割合）。"""
+    sky = lin(gid, [(0, "#2b2d6e"), (band, "#e8572a"), (yellow, "#ffd23f")])
     hy = y + h * 0.62
     parts = [f'<rect x="{x}" y="{y}" width="{w}" height="{h * 0.62:.1f}" fill="url(#{gid})"/>',
              f'<circle cx="{x + w * 0.62:.1f}" cy="{hy:.1f}" r="{h * 0.2:.1f}" fill="#fff1a8"/>',
@@ -1574,7 +1574,7 @@ def fig13_2():
     body = []
     for i, label in enumerate(["そのまま", "落ち影", "袋文字"]):
         x0 = 8 + i * 184
-        sky, pic = scene(x0, 8, 176, 150, f"sky132_{i}")
+        sky, pic = scene(x0, 8, 176, 150, f"sky132_{i}", band=0.6, yellow=0.8)   # 橙の帯を字の頭に重ねる
         defs.append(sky)
         body.append(f'<g data-art="1">{pic}</g>')
         st = Stack(WORD, x0 + 88, 110, 64, anchor="middle")
