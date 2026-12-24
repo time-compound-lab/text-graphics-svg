@@ -339,6 +339,11 @@ class Stack:
         self.layers.append(f'<use {" ".join(a)}/>')
         return self
 
+    def plug(self, stroke, hole):
+        """丸い穴の塗り残しを埋める：穴の直径 hole くらいの細い線を、上の層と同じ色で重ねる。線が丸い穴の直径より太いと、
+        Chrome の PDF・WebKit は真ん中に点を残すことがある（2026-12-24 読者レビュー【誤り】：図5-1。図5-3・5-4 の紙版にも出ていた）。"""
+        return self.add(stroke=stroke, sw=hole)
+
     def extrude(self, steps, dx, dy, colors, sw=2):
         """押し出し：少しずつずらした写しを奥から手前へ重ねる。colors(t) は t=1 が奥、0 に近いほど手前。
         sw は写しの線の幅（袋文字の上に重ねるなら、いちばん外の線と同じ幅にする）。"""
@@ -871,6 +876,7 @@ GRAD_LAYERS = [
     ("塗り", "上の黄から下の赤へのグラデーション", 0),
 ]
 GRAD_STOPS = (0.15, 0.85)
+PU_HOLE = 9 / 120   # 「ぷ」の右上の丸い穴の直径（字の大きさ 1 に対して。grad.svg の線 9 と同じ）
 
 
 def lin(gid, stops, x2=0, y2=1, x1=0, y1=0, units=None):
@@ -916,14 +922,14 @@ def fig5_3():
         cx = 140 + i * 280
         if i == 0:
             st = Stack(W_GRAD, cx, 132, size, anchor="middle")
-            st.add(fill=NAVY, stroke=NAVY, sw=12).add(fill="url(#g53)")
+            st.add(fill=NAVY, stroke=NAVY, sw=12).plug(NAVY, PU_HOLE * size).add(fill="url(#g53)")
             defs.append(st.defs)
             body.append(st.body())
         else:
             x = cx - size
             for ch in W_GRAD:
                 st = Stack(ch, x, 132, size)
-                st.add(fill=NAVY, stroke=NAVY, sw=12).add(fill="url(#g53)")
+                st.add(fill=NAVY, stroke=NAVY, sw=12).plug(NAVY, PU_HOLE * size).add(fill="url(#g53)")
                 defs.append(st.defs)
                 body.append(st.body())
                 x += size
@@ -942,7 +948,7 @@ def fig5_4():
         cx = 150 + i * 270
         for row, flt in enumerate([None, "f_gray"]):
             st = Stack(W_GRAD, cx, 118 + row * 140, 84, anchor="middle")
-            st.add(fill=NAVY, stroke=NAVY, sw=22).add(fill=f"url(#{rim})", stroke=f"url(#{rim})", sw=12)
+            st.add(fill=NAVY, stroke=NAVY, sw=22).add(fill=f"url(#{rim})", stroke=f"url(#{rim})", sw=12).plug(f"url(#{rim})", PU_HOLE * 84)
             st.add(fill="url(#g54f)")
             defs.append(st.defs)
             g = st.body()

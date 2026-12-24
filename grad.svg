@@ -25,5 +25,8 @@ css2?family=Zen+Maru+Gothic:wght@900";
        stroke-width="30" stroke-linejoin="round"/>
   <use href="#w" fill="url(#line)" stroke="url(#line)"
        stroke-width="16" stroke-linejoin="round"/>
+  <!-- 丸い穴の塗り残しを埋める -->
+  <use href="#w" fill="none" stroke="url(#line)"
+       stroke-width="9"/>
   <use href="#w" fill="url(#fill)"/>
 </svg>
