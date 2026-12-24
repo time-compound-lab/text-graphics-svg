@@ -270,23 +270,24 @@ BLACK_W = 900
 # 見本の言葉ごとの書体。書体も印象の一部なので、言葉と装飾の印象に合うウェブフォントを選ぶ
 # （見本を一つのゴシック体に偏らせない）。
 # どれも Google Fonts の書体で、OFL 1.1。同じ言葉は、どの図でも同じ書体にする（「だめ」と「直し」を、装飾だけで見比べられる）。
+# 「違うのは〜だけ」と言う図は、違う言葉でも書体をそろえる（図5-5・14-5。check_examples.py の (48)）。
 # ここに無い言葉（図3-3 の「明」）と図の札は、Noto Sans CJK JP で描く。
 FONT_WORDS = {
     ("Mochiy Pop One", 400): "楽しい 楽 もっと楽しく 幼い 新発売 真夏 笑 わは",
-    ("RocknRoll One", 400): "元気 元 気 動き",
+    ("RocknRoll One", 400): "元気 元 気",
     ("Potta One", 400): "にぎやか 陽気 わくわくする ねえ 懐古",
     ("Dela Gothic One", 400): "重い 派手 強い ドン 特売 注意 沈む レトロ 昭和",
-    ("Reggae One", 400): "勢い 勢いよく進む 鋭い 古い",
+    ("Reggae One", 400): "勢い 勢いよく進む 鋭い 古い",   # 図5-5 の「勢い」だけは、書体をそろえて比べるので Shippori Mincho B1
     ("Zen Maru Gothic", 900): "ぷる ぷるん ぷ る 浮く お知らせ",
     ("Zen Maru Gothic", 400): "特別",
     ("Hachi Maru Pop", 400): "甘い",
     ("Kiwi Maru", 500): "軽い 遠くへ消える",
     ("Zen Antique", 400): "上品 豪華 上等",
-    ("Shippori Mincho B1", 800): "高級 涼風 静か 表彰 確か",
+    ("Shippori Mincho B1", 800): "高級 動き 涼風 表彰 確か",
     ("Kaisei Decol", 700): "和風 立つ",
     ("Yuji Boku", 400): "新茶",
     ("Zen Kurenaido", 400): "孤 独",
-    ("DotGothic16", 400): "不穏 深夜",
+    ("DotGothic16", 400): "不穏",
     ("Yusei Magic", 400): "ぐるぐる",
 }
 WORD_FONT = {w: f for f, ws in FONT_WORDS.items() for w in ws.split()}
@@ -307,6 +308,12 @@ def word_file(word: str) -> str:
     return font_file(fam, _STYLE[w], f"{name}-{_STYLE[w]}." + ("otf" if fam == SANS else "ttf"))
 
 
+# 太い縁でふさがるはずなのに、ブラウザが真ん中に地の色の点を残す穴の直径（字の大きさ 1 に対して。check_examples.py が書体から測って照らす）。
+# 同じ色で、穴の直径と同じ幅の細い線を重ねて埋める（描き足しであって、層ではない。重ねの表には書かない）。
+# 点が出たら、core/svg_figures.py の blank_spots が図を作るときに知らせる。
+HOLES = {"ぷ": (0.075,), "る": (0.067,), "ぷる": (0.075, 0.067), "陽気": (0.063, 0.052), "軽い": (0.054,)}
+
+
 class Stack:
     """アピアランスの重ね。同じ字を <defs> に一度だけ書き、層ごとに <use> で重ねる。
     layers は下の層から順に。1 層は dict：fill・stroke・sw（線の幅）・dx・dy（ずらし）・
@@ -323,6 +330,8 @@ class Stack:
                      f'font-family="{family}" font-weight="{weight}" text-anchor="{anchor}"{ls}>'
                      f'{escape(word)}</text>')
         self.layers: list[str] = []
+        self.size = size
+        self.holes = HOLES.get(word, ()) if font is None else ()
 
     def add(self, fill="none", stroke=None, sw=0, dx=0, dy=0, filter=None, join="round", blend=None, extra=""):
         a = [f'href="#{self.id}"', f'fill="{fill}"']
@@ -337,12 +346,19 @@ class Stack:
         if extra:
             a.append(extra)
         self.layers.append(f'<use {" ".join(a)}/>')
+        if stroke and not (dx or dy or filter):
+            self._plug(stroke, sw, extra)
         return self
 
-    def plug(self, stroke, hole):
-        """丸い穴の塗り残しを埋める：穴の直径 hole くらいの細い線を、上の層と同じ色で重ねる。線が丸い穴の直径より太いと、
-        Chrome の PDF・WebKit は真ん中に点を残すことがある（2026-12-24 読者レビュー【誤り】：図5-1。図5-3・5-4 の紙版にも出ていた）。"""
-        return self.add(stroke=stroke, sw=hole)
+    def _plug(self, stroke, sw, extra=""):
+        """穴の塗り残しを埋める（HOLES）。2026-12-24 読者レビュー：図5-1・5-3・5-4【誤り】のあと、
+        図2-1・3-5・5-2・6-3 にも残っていたので、図ごとに手で足すのをやめて、どの図でも足す。"""
+        for hole in self.holes:
+            w = round(hole * self.size, 1)
+            if w < sw:
+                self.layers.append(f'<use href="#{self.id}" fill="none" stroke="{stroke}" stroke-width="{w:g}" '
+                                   f'stroke-linejoin="round"{" " + extra if extra else ""}/>')
+        return self
 
     def extrude(self, steps, dx, dy, colors, sw=2):
         """押し出し：少しずつずらした写しを奥から手前へ重ねる。colors(t) は t=1 が奥、0 に近いほど手前。
@@ -562,7 +578,7 @@ def deco_tile(name, word, x, y, size):
     elif name == "ネオン":
         neon(st)   # 図9-1 と同じ作り（にじみ二枚・白に近い管）
     elif name == "版ずれ":
-        st.add(fill=CYAN_INK, dx=-3, dy=-2, blend="multiply").add(fill=PINK_INK, dx=3, dy=2, blend="multiply")
+        hanzure(st, 1.6)   # 図10-1（120 に 4）と同じ割合
     return st
 
 
@@ -922,14 +938,14 @@ def fig5_3():
         cx = 140 + i * 280
         if i == 0:
             st = Stack(W_GRAD, cx, 132, size, anchor="middle")
-            st.add(fill=NAVY, stroke=NAVY, sw=12).plug(NAVY, PU_HOLE * size).add(fill="url(#g53)")
+            st.add(fill=NAVY, stroke=NAVY, sw=12).add(fill="url(#g53)")
             defs.append(st.defs)
             body.append(st.body())
         else:
             x = cx - size
             for ch in W_GRAD:
                 st = Stack(ch, x, 132, size)
-                st.add(fill=NAVY, stroke=NAVY, sw=12).plug(NAVY, PU_HOLE * size).add(fill="url(#g53)")
+                st.add(fill=NAVY, stroke=NAVY, sw=12).add(fill="url(#g53)")
                 defs.append(st.defs)
                 body.append(st.body())
                 x += size
@@ -948,7 +964,7 @@ def fig5_4():
         cx = 150 + i * 270
         for row, flt in enumerate([None, "f_gray"]):
             st = Stack(W_GRAD, cx, 118 + row * 140, 84, anchor="middle")
-            st.add(fill=NAVY, stroke=NAVY, sw=22).add(fill=f"url(#{rim})", stroke=f"url(#{rim})", sw=12).plug(f"url(#{rim})", PU_HOLE * 84)
+            st.add(fill=NAVY, stroke=NAVY, sw=22).add(fill=f"url(#{rim})", stroke=f"url(#{rim})", sw=12)
             st.add(fill="url(#g54f)")
             defs.append(st.defs)
             g = st.body()
@@ -964,7 +980,7 @@ GOLD = [(0.21, "#fff4c2"), (0.5, "#c88a00"), (0.5, "#ffe27a"), (0.87, "#8a5a00")
 
 
 def fig5_5():
-    """変種：横・斜め・金属。"""
+    """変種：横・斜め・金属。書体は三つとも同じ。"""
     W, H = 560, 200
     defs = [lin("g55a", [(0, YELLOW), (1, RED)], x2=1, y2=0),
             lin("g55b", [(0.2, YELLOW), (0.8, RED)], x2=1, y2=1),
@@ -973,7 +989,7 @@ def fig5_5():
     for i, (label, gid) in enumerate([("横", "g55a"), ("斜め", "g55b"), ("金属（止まり 4 つ）", "g55c")]):
         word = ("勢い", "動き", "高級")[i]
         cx = 96 + i * 184
-        st = Stack(word, cx, 122, 68, anchor="middle")
+        st = Stack(word, cx, 122, 68, anchor="middle", font=font_of("高級"))   # 塗りだけを見比べるので、書体はそろえる
         st.add(fill=NAVY, stroke=NAVY, sw=10).add(fill=f"url(#{gid})")
         defs.append(st.defs)
         body.append(st.body())
@@ -1392,7 +1408,8 @@ HAN_LAYERS = [
 ]
 # 紙（白黒）でも二枚の版が見分けられるように、明るさを 50 以上離す（水色 175・桃色 123）
 CYAN_INK, PINK_INK = "#3ddcf2", "#f53d7d"
-SHIFTS = [1, 4, 12]
+SHIFTS = [0.5, 2, 12]   # 図10-2（字の大きさ 70）。真ん中は、図10-1 の 120 に 4 を、大きさに合わせて減らした数
+MULTIPLY_SHIFT = 3      # 図10-3（字の大きさ 96）
 
 
 def fig10_1():
@@ -1424,7 +1441,7 @@ def fig10_3():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     for i, (label, blend) in enumerate([("だめ：ふつうに重ねる", None), ("直し：乗算で重ねる", "multiply")]):
         cx = 140 + i * 280
-        st = hanzure(Stack(W_HAN, cx, 128, 96, anchor="middle"), 4, blend)
+        st = hanzure(Stack(W_HAN, cx, 128, 96, anchor="middle"), MULTIPLY_SHIFT, blend)
         defs.append(st.defs)
         body.append(st.body())
         body.append(text(cx, H - 16, label, 18, SANS, INK, "middle"))
@@ -1838,15 +1855,18 @@ def fig14_4():
 MOODS = [("静か", (CREAM, WHITE, "#3a5a6a", "#c9b48a")), ("元気", (YELLOW, WHITE, RED, NAVY)), ("深夜", (NAVY, NIGHT, "#e8feff", CYAN))]
 
 
+W_MOOD = "新茶"   # 図14-4 と同じ言葉。三枚とも同じ字にして、色だけを見比べる
+
+
 def fig14_5():
-    """形は同じで、配色だけを替える。"""
+    """形も言葉も書体も同じで、配色だけを替える。"""
     W, H = 560, 180
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{WHITE}"/>']
-    for i, (word, cols) in enumerate(MOODS):
+    for i, (mood, cols) in enumerate(MOODS):
         cx = 96 + i * 184
-        d, b = card(cx, 74, 168, 124, word, 40, *cols)
+        d, b = card(cx, 74, 168, 124, W_MOOD, 40, *cols)
         defs.append(d)
-        body.append(b + text(cx, H - 16, word, 18, SANS, INK, "middle"))
+        body.append(b + text(cx, H - 16, mood, 18, SANS, INK, "middle"))
     save("fig14-5_moods.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
