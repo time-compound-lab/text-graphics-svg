@@ -207,7 +207,9 @@ def figA_2():
         sw = 1.6 if label.startswith("ベース") else 1
         col = INK if label.startswith("ベース") else GRAY
         body.append(f'<line x1="{x0 - 8}" y1="{y:.1f}" x2="{x1 + 8:.1f}" y2="{y:.1f}" stroke="{col}" stroke-width="{sw}"/>')
-        body.append(text(x0 - 16, y + 6, label.replace("-", "−"), 18, SANS, col, "end"))
+        # ベースラインと下端は 18 しか離れていない。札を上下へ逃がして、触れないようにする
+        dy = 6 + {base: -5, bottom: 7}.get(y, 0)
+        body.append(text(x0 - 16, y + dy, label.replace("-", "−"), 18, SANS, col, "end"))
     body.append(text(x0 - 16, label_y, "送り幅", 18, SANS, GRAY, "end"))
     save("figA-2_metrics.svg", svg(W, H, "\n".join(body)))
     return em, asc, desc, advs, lows
