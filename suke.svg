@@ -1,0 +1,23 @@
+<svg width="400" height="230"
+  xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <text id="w" x="116" y="142" font-size="84"
+      font-family="Noto Sans CJK JP"
+      font-weight="900">涼風</text>
+    <linearGradient id="sky"
+      x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3ddcf2"/>
+      <stop offset="1" stop-color="#1d3557"/>
+    </linearGradient>
+  </defs>
+  <!-- 地：にぎやかな絵の代わり -->
+  <rect x="20" y="10" width="360" height="210"
+        fill="url(#sky)"/>
+  <circle cx="300" cy="80" r="46" fill="#ffd23f"/>
+  <!-- 1 板：透かすのは板だけ -->
+  <rect x="70" y="50" width="260" height="124"
+        rx="12" fill="#ffffff"
+        fill-opacity="0.75"/>
+  <!-- 2 字：透かさない -->
+  <use href="#w" fill="#1d3557"/>
+</svg>

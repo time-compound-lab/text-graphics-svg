@@ -1,0 +1,17 @@
+<svg width="400" height="190"
+  xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <text id="w" x="72" y="119" font-size="64"
+      font-family="Noto Sans CJK JP"
+      font-weight="900">お知らせ</text>
+  </defs>
+  <!-- 1 板 -->
+  <rect x="30" y="30" width="340" height="130"
+        rx="14" fill="#1d3557"/>
+  <!-- 2 内の線：8 内側、角丸 14−8 -->
+  <rect x="38" y="38" width="324" height="114"
+        rx="6" fill="none" stroke="#ffffff"
+        stroke-width="3"/>
+  <!-- 3 字 -->
+  <use href="#w" fill="#ffffff"/>
+</svg>

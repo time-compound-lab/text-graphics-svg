@@ -21,7 +21,7 @@ python figures.py   # 同じ場所の images/ に、本の図を全部描く
 
 ## フォルダ
 
-本文のいちばん短いコード（`fukuro.svg`・`tajuu.svg` など）と、図を描く `figures.py`・`outline.py` は、いちばん上に置いてあります。`ai/` は、第16章で AI に頼んで返ってきた三枚の HTML です。`skill/impression-typography/` は付録F の「AI に渡すスキル」です（印象の言葉と重ねの表と SVG の対応表）。フォルダごと AI のスキルの置き場所に入れるか、中のファイルを AI に渡してください。
+本文のいちばん短いコード（`fukuro.svg`・`tajuu.svg` など）と、図を描く `figures.py`・`outline.py` は、いちばん上に置いてあります。`ai/` は、第18章で AI に頼んで返ってきた三枚の HTML です。`skill/impression-typography/` は付録F の「AI に渡すスキル」です（印象の言葉と重ねの表と SVG の対応表）。フォルダごと AI のスキルの置き場所に入れるか、中のファイルを AI に渡してください。
 
 ## 使ってよい範囲
 

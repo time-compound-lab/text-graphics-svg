@@ -251,7 +251,7 @@ CYAN = "#7df9ff"
 
 # 見本の字は、その装飾が与える印象の言葉にする。
 # 同じ図の「だめ」と「直し」は、装飾だけを見比べられるように同じ言葉にし、変種の図は、変わった印象の言葉に替える。
-W_HERO = "楽しい"       # はじめに・第1章・図15-1
+W_HERO = "楽しい"       # はじめに・第1章・図17-1
 W_RIM = "元気"          # 袋文字
 W_MULTI = "にぎやか"    # 第3章
 W_OUT = "上品"          # 中抜き
@@ -992,7 +992,7 @@ def fig6_4():
 
 # 第7章の重ねの表（code/kage.svg と同じ）。（名前, 中身, 線の幅）
 KAGE_LAYERS = [
-    ("影", "黒。塗り＋線 14。右下へ 8・8 ずらし、\\newline{}ぼかし 4、不透明度 0.45", 14),
+    ("影", "黒。塗り＋線 14。右下へ 8・8 ずらし、ぼかし 4、不透明度 0.45", 14),
     ("縁", "紺。塗り＋線 14", 14),
     ("塗り", "黄", 0),
 ]
@@ -1567,12 +1567,185 @@ def fig12_4():
     save("fig12-4_calligram.svg", svg(W, H, f'<defs>{defs}</defs>' + "".join(body)))
 
 
-# ---------------------------------------------------------------- 第13章　どの装飾を選ぶか
+# ---------------------------------------------------------------- 第13章　場に置く（背景と枠）
+
+ORANGE = "#ff9f1c"
+PALE_YELLOW = "#ffecb0"   # 弱い縞の帯
+GOLD_DARK = "#c88a00"
+MID = 0.38                # 字の真ん中は、ベースラインから字の大きさの 0.38 倍だけ上（太いゴシック体の漢字・かな）
+
+
+def plate(cx, cy, w, h, fill, rx=0, extra=""):
+    return f'<rect data-art="1" x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" {extra}/>'
+
+
+def word_at(word, cx, cy, size, fill, weight=BLACK_W, extra=""):
+    """字の見た目の真ん中を (cx, cy) に置く"""
+    st = Stack(word, cx, cy + MID * size, size, anchor="middle", weight=weight)
+    st.add(fill=fill, extra=extra)
+    return st
+
+
+def fig13_1():
+    code_figure("waku.svg", "fig13-1_waku.svg")
+
+
+PADS = [("きつい", 3, 4), ("ちょうど", 13, 20), ("広い", 26, 32)]   # （札, 上下の余白, 左右の余白）
+PAD_SIZE = 26
+
+
+def fig13_2():
+    """板の余白。字の大きさは同じで、余白だけを替える。"""
+    W, H = 560, 170
+    defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
+    for i, (label, v, h) in enumerate(PADS):
+        cx = 96 + i * 184
+        body.append(plate(cx, 66, PAD_SIZE * 4 + 2 * h, PAD_SIZE + 2 * v, NAVY, 6))
+        st = word_at("お知らせ", cx, 66, PAD_SIZE, WHITE)
+        defs.append(st.defs)
+        body.append(st.body())
+        body.append(text(cx, H - 16, label, 18, SANS, INK, "middle"))
+    save("fig13-2_padding.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+
+
+BACK_BAND = 14   # 背景の縞の帯の幅（図13-3）
+
+
+def fig13_3():
+    """背景の縞。強い縞は字と喧嘩し、弱い縞は後ろへ下がる。"""
+    W, H = 560, 200
+    defs = [stripe("s133a", BACK_BAND * 2, BACK_BAND, YELLOW, RED), stripe("s133b", BACK_BAND * 2, BACK_BAND, CREAM, PALE_YELLOW)]
+    body = [f'<rect width="{W}" height="{H}" fill="{WHITE}"/>']
+    for i, (label, pid) in enumerate([("だめ：背景が強い", "s133a"), ("直し：背景を弱く", "s133b")]):
+        cx = 146 + i * 268
+        body.append(plate(cx, 82, 248, 136, f"url(#{pid})"))
+        st = word_at("特売", cx, 82, 84, NAVY)
+        defs.append(st.defs)
+        body.append(st.body())
+        body.append(text(cx, H - 16, label, 18, SANS, INK, "middle"))
+    save("fig13-3_back.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+
+
+def fig13_4():
+    """枠の変種：リボン・吹き出し・二重の枠。"""
+    W, H = 560, 190
+    defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
+    # リボン：奥の折り返しを先に、手前の帯をあとに
+    cx, cy = 98, 74
+    for s in (-1, 1):
+        x = cx + s * 82
+        body.append(f'<path data-art="1" d="M {cx + s * 52},{cy - 12} L {x},{cy - 12} L {x - s * 11},{cy + 13} L {x},{cy + 38} L {cx + s * 52},{cy + 38} Z" fill="{GOLD[3][1]}"/>')
+    body.append(plate(cx, cy, 132, 52, ORANGE))
+    # 吹き出し
+    bx = 280
+    body.append(f'<path data-art="1" d="M {bx - 34},{cy + 24} L {bx - 46},{cy + 58} L {bx - 4},{cy + 24} Z" fill="{WHITE}" stroke="{NAVY}" stroke-width="4" stroke-linejoin="round"/>')
+    body.append(f'<rect data-art="1" x="{bx - 74}" y="{cy - 36}" width="148" height="68" rx="26" fill="{WHITE}" stroke="{NAVY}" stroke-width="4"/>')
+    body.append(f'<path data-art="1" d="M {bx - 32},{cy + 27} L {bx - 43},{cy + 52} L {bx - 7},{cy + 27} Z" fill="{WHITE}"/>')
+    # 二重の枠
+    fx = 462
+    body.append(plate(fx, cy, 150, 96, WHITE, 0, f'stroke="{GOLD_DARK}" stroke-width="5"'))
+    body.append(plate(fx, cy, 132, 78, "none", 0, f'stroke="{GOLD_DARK}" stroke-width="1.5"'))
+    for word, x, y, size, col in (("新発売", cx, cy, 34, NAVY), ("ねえ", bx, cy - 2, 38, NAVY), ("表彰", fx, cy, 44, NAVY)):
+        st = word_at(word, x, y, size, col)
+        defs.append(st.defs)
+        body.append(st.body())
+    for x, label in ((cx, "リボン"), (bx, "吹き出し"), (fx, "二重の枠")):
+        body.append(text(x, H - 16, label, 18, SANS, INK, "middle"))
+    save("fig13-4_variants.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+
+
+# ---------------------------------------------------------------- 第14章　なじませる（透過と配色）
+
+def fig14_1():
+    code_figure("suke.svg", "fig14-1_suke.svg")
+
+
+def busy(cx, cy, w, h, gid):
+    """図14-1 と同じ地：水色から紺へのグラデーションと、黄の丸"""
+    return (lin(gid, [(0, "#3ddcf2"), (1, NAVY)]),
+            plate(cx, cy, w, h, f"url(#{gid})") + f'<circle data-art="1" cx="{cx + w * 0.26:.1f}" cy="{cy - h * 0.14:.1f}" r="{h * 0.24:.1f}" fill="{YELLOW}"/>')
+
+
+ALPHAS = [0.3, 0.6, 0.9]
+
+
+def fig14_2():
+    """板の不透明度。"""
+    W, H = 560, 180
+    defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
+    for i, a in enumerate(ALPHAS):
+        cx = 96 + i * 184
+        g, pic = busy(cx, 74, 168, 124, f"b142_{i}")
+        defs.append(g)
+        body.append(pic + plate(cx, 74, 128, 72, WHITE, 8, f'fill-opacity="{a}"'))
+        st = word_at("涼風", cx, 74, 46, NAVY)
+        defs.append(st.defs)
+        body.append(st.body())
+        body.append(text(cx, H - 16, f"不透明度 {a}", 18, SANS, INK, "middle"))
+    save("fig14-2_alpha.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+
+
+GROUP_ALPHA = 0.5   # 図14-3
+
+
+def fig14_3():
+    """だめ：板と字をまとめて透かす。直し：板だけを透かす。"""
+    W, H = 560, 210
+    defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
+    for i, label in enumerate(["だめ：字ごと透かす", "直し：板だけ透かす"]):
+        cx = 146 + i * 268
+        g, pic = busy(cx, 88, 248, 150, f"b143_{i}")
+        defs.append(g)
+        st = word_at("涼風", cx, 88, 72, NAVY)
+        defs.append(st.defs)
+        if i == 0:
+            body.append(pic + f'<g opacity="{GROUP_ALPHA}">' + plate(cx, 88, 188, 96, WHITE, 10) + st.body() + "</g>")
+        else:
+            body.append(pic + plate(cx, 88, 188, 96, WHITE, 10, f'fill-opacity="{GROUP_ALPHA}"') + st.body())
+        body.append(text(cx, H - 16, label, 18, SANS, INK, "middle"))
+    save("fig14-3_group.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+
+
+def card(cx, cy, w, h, word, size, ground, face, ink, accent):
+    """同じ形の一枚を、四つの色で塗る：地・面（板）・字・差し色（下の線）"""
+    st = word_at(word, cx, cy - 6, size, ink)
+    return st.defs, (plate(cx, cy, w, h, ground) + plate(cx, cy, w * 0.78, h * 0.68, face, 8) + st.body()
+                     + plate(cx, cy + size * 0.5 + 4, size * 1.6, 6, accent))
+
+
+def fig14_4():
+    """強い色が四つ（だめ）と、強い色が一つ（直し）。"""
+    W, H = 560, 210
+    defs, body = [], [f'<rect width="{W}" height="{H}" fill="{WHITE}"/>']
+    for i, (label, cols) in enumerate([("だめ：どれも強い色", (YELLOW, RED, GREEN, ORANGE)), ("直し：強い色は一つ", (CREAM, WHITE, NAVY, RED))]):
+        cx = 146 + i * 268
+        d, b = card(cx, 88, 248, 150, "新茶", 64, *cols)
+        defs.append(d)
+        body.append(b + text(cx, H - 16, label, 18, SANS, INK, "middle"))
+    save("fig14-4_roles.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+
+
+MOODS = [("静か", (CREAM, WHITE, "#3a5a6a", "#c9b48a")), ("元気", (YELLOW, WHITE, RED, NAVY)), ("深夜", (NAVY, NIGHT, "#e8feff", CYAN))]
+
+
+def fig14_5():
+    """形は同じで、配色だけを替える。"""
+    W, H = 560, 180
+    defs, body = [], [f'<rect width="{W}" height="{H}" fill="{WHITE}"/>']
+    for i, (word, cols) in enumerate(MOODS):
+        cx = 96 + i * 184
+        d, b = card(cx, 74, 168, 124, word, 40, *cols)
+        defs.append(d)
+        body.append(b + text(cx, H - 16, word, 18, SANS, INK, "middle"))
+    save("fig14-5_moods.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+
+
+# ---------------------------------------------------------------- 第15章　どの装飾を選ぶか
 
 SIZE_PANELS = [(120, 1.0), (40, 1.0), (40, 1 / 3)]   # （字の大きさ, 縁の倍率）。縁は MULTI_LAYERS（36・24・12）
 
 
-def fig13_1():
+def fig15_1():
     """字の大きさと縁：大きな字の縁を、小さな字にそのまま使うと、穴が埋まり、縁が字に勝つ。"""
     W, H = 560, 240
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
@@ -1584,10 +1757,10 @@ def fig13_1():
         widths = "・".join(f"{sw * k:g}" for *_, sw in MULTI_LAYERS if sw)
         body.append(text(xs[i], H - 40, f"大きさ {size}", 18, SANS, INK, "middle"))
         body.append(text(xs[i], H - 14, f"線 {widths}", 18, SANS, GRAY, "middle"))
-    save("fig13-1_size.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+    save("fig15-1_size.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
-def fig13_2():
+def fig15_2():
     """にぎやかな地の上：そのまま・落ち影・袋文字。"""
     W, H = 560, 200
     defs = [blur_filter("b132", 3)]
@@ -1606,12 +1779,12 @@ def fig13_2():
         defs.append(st.defs)
         body.append(st.body())
         body.append(text(x0 + 88, H - 14, label, 18, SANS, INK, "middle"))
-    save("fig13-2_ground.svg", svg(W, H, f'<rect width="{W}" height="{H}" fill="{CREAM}"/><defs>{"".join(defs)}</defs>' + "".join(body)))
+    save("fig15-2_ground.svg", svg(W, H, f'<rect width="{W}" height="{H}" fill="{CREAM}"/><defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
-# ---------------------------------------------------------------- 第14章　足しすぎない
+# ---------------------------------------------------------------- 第16章　足しすぎない
 
-def fig14_1():
+def fig16_1():
     """全部のせと、引いたもの。"""
     W, H = 560, 230
     defs = [GRAD_DEFS, blur_filter("b141", 6), dots("d141", 10, 2, None, NAVY)]
@@ -1633,7 +1806,7 @@ def fig14_1():
     defs.append(st.defs)
     body.append(st.body())
     body.append(text(412, H - 14, "引いたもの（三層）", 18, SANS, INK, "middle"))
-    save("fig14-1_too_much.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+    save("fig16-1_too_much.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
 # 2 型の色覚（緑を感じにくい）の見え方。Machado ほか（2009）の行列、強さ 1.0
@@ -1643,7 +1816,7 @@ DEUTAN_FILTER = f'<filter id="f_deutan"><feColorMatrix type="matrix" values="{DE
 THUMB = 18   # サムネイルの字の大きさ
 
 
-def fig14_2():
+def fig16_2():
     """三つの確かめ：白黒・色弱・小さく。上はだめ、下は直し。"""
     W, H = 560, 260
     defs = [GRAY_FILTER, DEUTAN_FILTER]
@@ -1668,21 +1841,21 @@ def fig14_2():
             g = st.body()
             flt = {1: "f_gray", 2: "f_deutan"}.get(c)
             body.append(f'<g filter="url(#{flt})">{g}</g>' if flt else g)
-    save("fig14-2_checks.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+    save("fig16-2_checks.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
-# ---------------------------------------------------------------- 第15章　一枚を仕上げる
+# ---------------------------------------------------------------- 第17章　一枚を仕上げる
 
 SHIAGE_LAYERS = [
     ("塗り", "上の黄から下の赤へのグラデーション"),
     ("内の縁", "白。塗り＋線 10"),
     ("外の縁", "紺。塗り＋線 22"),
     ("押し出し", "暗い紺。塗り＋線 22。右下へ 2 ずつ 4 枚"),
-    ("影", "黒。塗り＋線 22。右下へ 12・14、\\newline{}ぼかし 5、不透明度 0.35"),
+    ("影", "黒。塗り＋線 22。右下へ 12・14、ぼかし 5、不透明度 0.35"),
 ]
 
 
-def fig15_1():
+def fig17_1():
     """白紙から一枚へ：重ねの表を一行ずつ足す。"""
     W, H = 560, 330
     defs = [GRAD_DEFS, blur_filter("b151", 2.5)]
@@ -1705,14 +1878,14 @@ def fig15_1():
         defs.append(st.defs)
         body.append(st.body())
         body.append(text(96 + (i % 3) * 184, cy + 50, label, 18, SANS, INK, "middle"))
-    save("fig15-1_steps.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+    save("fig17-1_steps.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
-def fig15_2():
-    code_figure("shiage.svg", "fig15-2_shiage.svg")
+def fig17_2():
+    code_figure("shiage.svg", "fig17-2_shiage.svg")
 
 
-def fig16_1():
+def fig18_1():
     """AI に頼んだ一往復。code/ai/ の三つの HTML（返ってきたまま）から、見出しの絵だけを取り出して並べる。"""
     here = _HERE / "ai"
     W, H = 560, 560
@@ -1745,7 +1918,7 @@ def fig16_1():
         body.append(f'<rect x="60" y="{y}" width="440" height="142" rx="6" fill="#F6EFDF" stroke="{LIGHT}" stroke-width="1"/>')
         body.append(f'<g data-art="1" transform="translate(66 {y - 6}) scale(0.82)">{art}</g>')
         body.append(text(W / 2, y + 166, label, 18, SANS, INK, "middle"))
-    save("fig16-1_round.svg", svg(W, H, "".join(body)))
+    save("fig18-1_round.svg", svg(W, H, "".join(body)))
 
 
 if __name__ == "__main__":
@@ -1800,11 +1973,20 @@ if __name__ == "__main__":
     fig12_4()
     fig13_1()
     fig13_2()
+    fig13_3()
+    fig13_4()
     fig14_1()
     fig14_2()
+    fig14_3()
+    fig14_4()
+    fig14_5()
     fig15_1()
     fig15_2()
     fig16_1()
+    fig16_2()
+    fig17_1()
+    fig17_2()
+    fig18_1()
     nodes = figA_1()
     em, asc, desc, advs, lows = figA_2()
     fixed_y = figA_3()
