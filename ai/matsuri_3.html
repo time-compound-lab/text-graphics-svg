@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夏祭り</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 見出しの3文字だけを読み込む -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&text=%E5%A4%8F%E7%A5%AD%E3%82%8A&display=block">
+<style>
+  body { margin: 0; }
+
+  .sign {
+    --red: #c8281e;
+    --cream: #f6ead0;
+    --navy: #1b2a4e;
+    width: 560px;
+    height: 260px;
+    margin: 0;
+    background: #e9b949;
+  }
+  .sign svg { display: block; }
+
+  #word {
+    font-family: "Dela Gothic One", sans-serif;
+    font-size: 150px;
+    font-weight: 400;
+    text-anchor: middle;
+  }
+
+  .shadow, .edge, .line, .rim { stroke-linejoin: round; stroke-linecap: round; }
+  .shadow { fill: var(--navy); stroke: var(--navy); stroke-width: 12px; }
+  .edge   { fill: none; stroke: var(--navy);  stroke-width: 12px; }
+  .face   { fill: var(--red); }
+  .line   { fill: none; stroke: var(--cream); stroke-width: 10px; }
+  .rim    { fill: none; stroke: var(--red);   stroke-width: 6px; }
+</style>
+</head>
+<body>
+
+<h1 class="sign">
+  <svg width="560" height="260" viewBox="0 0 560 260" role="img" aria-label="夏祭り">
+    <defs>
+      <!-- x は各文字の中心。字間はここで調整 -->
+      <text id="word" x="132 286 432" y="183">夏祭り</text>
+      <clipPath id="inside"><use href="#word"/></clipPath>
+    </defs>
+
+    <!-- 1 影 -->
+    <use href="#word" class="shadow" transform="translate(7 7)"/>
+    <!-- 2 縁 -->
+    <use href="#word" class="edge"/>
+    <!-- 3 塗り -->
+    <use href="#word" class="face"/>
+    <!-- 4・5 インライン(字の内側だけに描く) -->
+    <g clip-path="url(#inside)">
+      <use href="#word" class="line"/>
+      <use href="#word" class="rim"/>
+    </g>
+  </svg>
+</h1>
+
+</body>
+</html>

@@ -1,8 +1,12 @@
 <svg width="440" height="190"
   xmlns="http://www.w3.org/2000/svg">
+  <style>
+  @import "https://fonts.googleapis.com/\
+css2?family=Zen+Maru+Gothic:wght@900";
+  </style>
   <defs>
     <text id="w" x="40" y="142" font-size="120"
-      font-family="Noto Sans CJK JP"
+      font-family="Zen Maru Gothic"
       font-weight="900">ぷるん</text>
     <!-- 塗り：上が黄、下が赤 -->
     <linearGradient id="fill"

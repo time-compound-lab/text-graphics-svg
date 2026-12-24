@@ -1,9 +1,13 @@
 <svg width="400" height="190"
   xmlns="http://www.w3.org/2000/svg">
+  <style>
+  @import "https://fonts.googleapis.com/\
+css2?family=Dela+Gothic+One";
+  </style>
   <defs>
     <text id="w" x="74" y="134" font-size="120"
-      font-family="Noto Sans CJK JP"
-      font-weight="900">重い</text>
+      font-family="Dela Gothic One"
+      font-weight="400">重い</text>
   </defs>
   <!-- 奥の写しから。奥ほど暗い -->
   <g stroke-width="4" stroke-linejoin="round">

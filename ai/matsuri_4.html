@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夏祭り</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@800&display=swap">
+<style>
+  body { margin: 0; }
+
+  /* 層1：地 */
+  .frame {
+    width: 560px;
+    max-width: 100%;
+    margin: 0;
+    background: #eaf6f8;
+  }
+  .frame svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .word {
+    font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-weight: 800;
+    font-size: 150px;
+    text-anchor: middle;
+  }
+</style>
+</head>
+<body>
+
+<h1 class="frame">
+  <svg viewBox="0 0 560 260" role="img" aria-label="夏祭り" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- 三文字に共通の、上から下へのグラデーション -->
+      <linearGradient id="fill" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="0" y2="198">
+        <stop offset="0" stop-color="#6cc5e0"/>
+        <stop offset="1" stop-color="#1f4482"/>
+      </linearGradient>
+
+      <filter id="blur" filterUnits="userSpaceOnUse" x="0" y="0" width="560" height="260">
+        <feGaussianBlur stdDeviation="3"/>
+      </filter>
+
+      <!-- 全層で使い回す文字 -->
+      <text id="word" class="word" x="280" y="187">夏祭り</text>
+    </defs>
+
+    <!-- 層2：影（真下へ 5） -->
+    <g filter="url(#blur)" opacity="0.25">
+      <use href="#word" y="5" fill="#1b3a6b" stroke="#1b3a6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+
+    <!-- 層3：縁（塗りの下） -->
+    <use href="#word" fill="none" stroke="#1b3a6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+
+    <!-- 層4：塗り -->
+    <use href="#word" fill="url(#fill)"/>
+  </svg>
+</h1>
+
+</body>
+</html>

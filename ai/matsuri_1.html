@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夏祭り</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Potta+One&amp;text=%E5%A4%8F%E7%A5%AD%E3%82%8A&amp;display=block">
+<style>
+  body { margin: 0; background: #fff6e0; }
+  .midashi {
+    width: 560px;
+    height: 260px;
+    margin: 0;
+    background: #fff6e0;
+  }
+  .midashi svg { display: block; }
+  .ji {
+    font-family: "Potta One", sans-serif;
+    font-size: 150px;
+    font-weight: 400;
+    text-anchor: middle;
+  }
+  .fuchi { stroke-linejoin: round; stroke-linecap: round; }
+</style>
+</head>
+<body>
+<h1 class="midashi">
+  <svg width="560" height="260" viewBox="0 0 560 260" role="img" aria-label="夏祭り">
+    <defs>
+      <text id="ji" class="ji" x="274" y="181">夏祭り</text>
+      <linearGradient id="nuri" gradientUnits="userSpaceOnUse" x1="0" y1="56" x2="0" y2="192">
+        <stop offset="0" stop-color="#ffd000"/>
+        <stop offset="1" stop-color="#e0201b"/>
+      </linearGradient>
+    </defs>
+
+    <!-- 1 押し出し:奥から手前へ -->
+    <g class="fuchi" fill="#0a1233" stroke="#0a1233" stroke-width="28">
+      <use href="#ji" x="12" y="12"/>
+      <use href="#ji" x="11" y="11"/>
+      <use href="#ji" x="10" y="10"/>
+      <use href="#ji" x="9" y="9"/>
+      <use href="#ji" x="8" y="8"/>
+      <use href="#ji" x="7" y="7"/>
+      <use href="#ji" x="6" y="6"/>
+      <use href="#ji" x="5" y="5"/>
+      <use href="#ji" x="4" y="4"/>
+      <use href="#ji" x="3" y="3"/>
+      <use href="#ji" x="2" y="2"/>
+      <use href="#ji" x="1" y="1"/>
+    </g>
+
+    <!-- 2 外の縁:紺(見える幅 8) -->
+    <use href="#ji" class="fuchi" fill="#1f3180" stroke="#1f3180" stroke-width="28"/>
+
+    <!-- 3 内の縁:白(見える幅 6) -->
+    <use href="#ji" class="fuchi" fill="#ffffff" stroke="#ffffff" stroke-width="12"/>
+
+    <!-- 4 塗り:上が黄、下が赤 -->
+    <use href="#ji" fill="url(#nuri)"/>
+  </svg>
+</h1>
+</body>
+</html>

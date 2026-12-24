@@ -2,9 +2,9 @@
 
 使い方：python figures.py
 図はすべてこのファイルのコードから描く（本文の作例と同じ数字・同じ字）。
-字は Noto Sans CJK JP と Noto Sans Mono。fontconfig の fc-match で探す。
-fc-match が無いパソコン（Windows など）では、下の二つのファイルをこのファイルと同じ場所に置く：
-  NotoSansCJKjp-Bold.otf と NotoSansMono-Regular.ttf
+見本の字は FONT_WORDS のウェブフォント（python get_fonts.py で取ってくる）、図の札は Noto Sans CJK JP と Noto Sans Mono。
+どれもパソコンに入れておく（図の SVG は、入っている書体で描かれる）。字の寸法を読むファイルは fontconfig の fc-match で探す。
+fc-match が無いパソコン（Windows など）では、書体のファイルを、このファイルと同じ場所にも置く。
 """
 from __future__ import annotations
 
@@ -267,6 +267,45 @@ W_NEON = "特別"         # 第9章
 W_HAN = "古い"          # 第10章
 BLACK_W = 900
 
+# 見本の言葉ごとの書体。書体も印象の一部なので、言葉と装飾の印象に合うウェブフォントを選ぶ
+# （見本を一つのゴシック体に偏らせない）。
+# どれも Google Fonts の書体で、OFL 1.1。同じ言葉は、どの図でも同じ書体にする（「だめ」と「直し」を、装飾だけで見比べられる）。
+# ここに無い言葉（図3-3 の「明」）と図の札は、Noto Sans CJK JP で描く。
+FONT_WORDS = {
+    ("Mochiy Pop One", 400): "楽しい 楽 もっと楽しく 幼い 新発売 真夏 笑 わは",
+    ("RocknRoll One", 400): "元気 元 気 動き",
+    ("Potta One", 400): "にぎやか 陽気 わくわくする ねえ 懐古",
+    ("Dela Gothic One", 400): "重い 派手 強い ドン 特売 注意 沈む レトロ 昭和",
+    ("Reggae One", 400): "勢い 勢いよく進む 鋭い 古い",
+    ("Zen Maru Gothic", 900): "ぷる ぷるん ぷ る 浮く お知らせ",
+    ("Zen Maru Gothic", 400): "特別",
+    ("Hachi Maru Pop", 400): "甘い",
+    ("Kiwi Maru", 500): "軽い 遠くへ消える",
+    ("Zen Antique", 400): "上品 豪華 上等",
+    ("Shippori Mincho B1", 800): "高級 涼風 静か 表彰 確か",
+    ("Kaisei Decol", 700): "和風 立つ",
+    ("Yuji Boku", 400): "新茶",
+    ("Zen Kurenaido", 400): "孤 独",
+    ("DotGothic16", 400): "不穏 深夜",
+    ("Yusei Magic", 400): "ぐるぐる",
+}
+WORD_FONT = {w: f for f, ws in FONT_WORDS.items() for w in ws.split()}
+
+
+def font_of(word: str) -> tuple[str, int]:
+    """見本の言葉の書体と太さ"""
+    return WORD_FONT.get(word, (SANS, BLACK_W))
+
+
+_STYLE = {400: "Regular", 500: "Medium", 700: "Bold", 800: "ExtraBold", 900: "Black"}
+
+
+def word_file(word: str) -> str:
+    """見本の言葉の書体のファイル"""
+    fam, w = font_of(word)
+    name = "NotoSansCJKjp" if fam == SANS else fam.replace(" ", "")
+    return font_file(fam, _STYLE[w], f"{name}-{_STYLE[w]}." + ("otf" if fam == SANS else "ttf"))
+
 
 class Stack:
     """アピアランスの重ね。同じ字を <defs> に一度だけ書き、層ごとに <use> で重ねる。
@@ -275,7 +314,8 @@ class Stack:
 
     _n = 0
 
-    def __init__(self, word, x, y, size, family=SANS, weight=BLACK_W, anchor="start", spacing=0):
+    def __init__(self, word, x, y, size, anchor="start", spacing=0, font=None):
+        family, weight = font or font_of(word)
         Stack._n += 1
         self.id = f"w{Stack._n}"
         ls = f' letter-spacing="{spacing}"' if spacing else ""
@@ -352,6 +392,43 @@ def fig0_1():
                                      f'<defs>{GRAD_DEFS}{st.defs}</defs>{st.body()}'))
 
 
+MATSURI = ["にぎやか", "夜・特別", "懐かしい", "涼しく上品"]   # 図0-2 の四枚（code/ai/matsuri_1〜4）
+
+
+def fig0_2():
+    """この本の頼み方で AI に頼んだ「夏祭り」。返ってきた HTML（code/ai/matsuri_N.html）の絵を、直さずに並べる。
+    四枚の CSS と id がぶつからないように、名前だけを枚ごとに替える。"""
+    W, H = 560, 324
+    k = 272 / 560
+    body = [f'<rect width="{W}" height="{H}" fill="{WHITE}"/>']
+    for i, label in enumerate(MATSURI, 1):
+        src = re.sub(r"<!--.*?-->", "", (_HERE / "ai" / f"matsuri_{i}.html").read_text(encoding="utf-8"), flags=re.S)
+        css = re.sub(r"/\*.*?\*/", "", re.search(r"<style>(.*?)</style>", src, re.S)[1], flags=re.S)
+        inner = re.search(r"<svg[^>]*>(.*?)</svg>", src, re.S)[1]
+        ground = re.search(r"background: (#[0-9a-f]{6})", css)[1]
+        for name in set(re.findall(r'\bid="([^"]+)"', inner)):
+            inner = inner.replace(f'id="{name}"', f'id="m{i}{name}"').replace(f'"#{name}"', f'"#m{i}{name}"').replace(f"url(#{name})", f"url(#m{i}{name})")
+            css = re.sub(rf"#{name}\b(?=\s*{{)", f"#m{i}{name}", css)
+        # <use> で呼び出した字には「#m1 .ji」のような親つきの指定が効かないので、class の名前のほうを枚ごとに替える
+        inner = re.sub(r'class="([^"]+)"', lambda m: 'class="' + " ".join(f"m{i}{c}" for c in m[1].split()) + '"', inner)
+        rules = []
+        for sel, decl in re.findall(r"([^{}]+)\{([^{}]*)\}", css):
+            sel = sel.strip()
+            if sel == "body":
+                continue
+            if re.search(r"--\w+:", decl) or sel.endswith(" svg"):   # 色の変数と、<svg> に書いた字の指定は、枚ごとの <g> に付ける
+                keep = ";".join(d for d in decl.split(";") if re.match(r"\s*(--|font|text-anchor|stroke-line)", d))
+                rules.append(f"#m{i} {{{keep}}}")
+            elif re.search(r"fill|stroke|font|text-anchor", decl):
+                rules.append(re.sub(r"\.(?=[a-z])", f".m{i}", sel) + f" {{{decl}}}")
+        x, y = 4 + (i - 1) % 2 * 280, 4 + (i - 1) // 2 * 162
+        body.append(f'<style>{"".join(rules)}</style>'
+                    f'<svg x="{x}" y="{y}" width="272" height="{260 * k:.1f}" viewBox="0 0 560 260">'
+                    f'<rect data-art="1" width="560" height="260" rx="12" fill="{ground}"/><g id="m{i}" data-art="1">{inner}</g></svg>')
+        body.append(text(x + 136, y + 148, label, 18, SANS, INK, "middle"))
+    save("fig0-2_matsuri.svg", svg(W, H, "".join(body)))
+
+
 def fig1_1():
     """分解図：図0-1 の層を一枚ずつ並べ、下で重ねる。字は「楽」一字。"""
     W, H = 560, 320
@@ -403,9 +480,14 @@ def fig1_2():
     save("fig1-2_order.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
+def without_import(src: str) -> str:
+    """ウェブフォントを読む <style> を外す。図は、この機械に入れた同じ書体で描く（ネットにつながなくても描ける）"""
+    return re.sub(r'  <style>\n  @import .*?</style>\n', "", src, flags=re.S)
+
+
 def fig1_3():
     """本文のいちばん短いコード（code/fukuro.svg）を、そのまま図にする。"""
-    src = (Path(__file__).parent / "fukuro.svg").read_text(encoding="utf-8")
+    src = without_import((Path(__file__).parent / "fukuro.svg").read_text(encoding="utf-8"))
     m = re.search(r'width="(\d+)" height="(\d+)"', src)
     w, h = m.group(1), m.group(2)
     inner = src[src.index(">", src.index("<svg")) + 1: src.rindex("</svg>")]
@@ -451,8 +533,8 @@ DECOS = [
 
 
 def deco_tile(name, word, x, y, size):
-    # ネオンだけは、管に見えるように並の太さの字にする（第9章）
-    st = Stack(word, x, y, size, weight=400 if name == "ネオン" else BLACK_W, anchor="middle")
+    # ネオンの「特別」だけは、管に見えるように並の太さの字にする（第9章。FONT_WORDS）
+    st = Stack(word, x, y, size, anchor="middle")
     if name == "袋文字":
         st.add(fill=NAVY, stroke=NAVY, sw=12).add(fill=RED)
     elif name == "多重袋文字":
@@ -495,7 +577,7 @@ def fig2_1():
         body.append(f'<rect x="{x}" y="{y}" width="{cw}" height="{chh}" rx="6" fill="{bg}"/>')
         if name == "線に乗る":
             body.append(f'<g transform="translate({x} {y})"><g data-art="1">'
-                        f'<text font-family="{SANS}" font-size="19" font-weight="{BLACK_W}" fill="{RED}" '
+                        f'<text font-family="{font_of(word)[0]}" font-size="19" font-weight="{font_of(word)[1]}" fill="{RED}" '
                         f'stroke="{NAVY}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'
                         f'<textPath href="#arch" startOffset="50%" text-anchor="middle">{word}</textPath>'
                         f'</text></g></g>')
@@ -505,6 +587,24 @@ def fig2_1():
             body.append(st.body())
         body.append(text(x + cw / 2, y + chh - 12, name, 18, SANS, fg, "middle"))
     save("fig2-1_decos.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
+
+
+FACES = ["Dela Gothic One", "Mochiy Pop One", "Shippori Mincho B1", "Yuji Boku", "Zen Maru Gothic", "DotGothic16"]
+
+
+def fig2_2():
+    """同じ言葉・同じ層で、書体だけを替える。"""
+    W, H = 560, 300
+    defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
+    weight = {f: max(w for g, w in FONT_WORDS if g == f) for f in FACES}
+    for i, fam in enumerate(FACES):
+        cx, y = 96 + i % 3 * 184, 84 + i // 3 * 146
+        st = Stack("夏の夜", cx, y, 50, anchor="middle", font=(fam, weight[fam]))
+        st.add(fill=NAVY, stroke=NAVY, sw=8).add(fill=YELLOW)
+        defs.append(st.defs)
+        body.append(st.body())
+        body.append(text(cx, y + 46, fam, 18, SANS, INK, "middle"))
+    save("fig2-2_faces.svg", svg(W, H, f'<defs>{"".join(defs)}</defs>' + "".join(body)))
 
 
 # ---------------------------------------------------------------- 第3章　袋文字と多重袋文字
@@ -544,7 +644,7 @@ def stack_layers(st: Stack, layers, scale=1.0):
 
 def code_figure(src_name: str, out_name: str, bg=CREAM):
     """本文に載せた SVG（code/ のファイル）を、そのまま図にする。"""
-    src = (Path(__file__).parent / src_name).read_text(encoding="utf-8")
+    src = without_import((Path(__file__).parent / src_name).read_text(encoding="utf-8"))
     m = re.search(r'width="(\d+)" height="(\d+)"', src)
     w, h = int(m.group(1)), int(m.group(2))
     inner = src[src.index(">", src.index("<svg")) + 1: src.rindex("</svg>")]
@@ -738,7 +838,7 @@ def fig4_4():
     defs, body = [], [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>']
     labels = ["ずらした塗り", "二重線", "袋文字＋インライン"]
     for i, label in enumerate(labels):
-        word = ("古い", "上等", "昭和")[i]
+        word = ("懐古", "上等", "昭和")[i]
         cx = 96 + i * 184
         st = Stack(word, cx, 120, 72, anchor="middle")
         if i == 0:
@@ -1226,7 +1326,7 @@ def fig9_2():
     for i, (bg, label) in enumerate([(NIGHT, "夜の紺の地"), (CREAM, "生成りの地")]):
         x0 = i * 280
         body.append(f'<rect x="{x0}" y="0" width="280" height="{H}" fill="{bg}"/>')
-        st = neon(Stack(W_NEON, x0 + 140, 128, 100, weight=400, anchor="middle"))
+        st = neon(Stack(W_NEON, x0 + 140, 128, 100, anchor="middle"))
         defs.append(st.defs)
         body.append(st.body())
         body.append(text(x0 + 140, H - 14, label, 18, SANS, WHITE if bg == NIGHT else INK, "middle"))
@@ -1241,7 +1341,7 @@ def fig9_3():
     panels = [("にじみ一枚", dict(far=None)), ("にじみ二枚", {}), ("白い芯なし", dict(core=None))]
     for i, (label, kw) in enumerate(panels):
         cx = 96 + i * 184
-        st = neon(Stack(W_NEON, cx, 118, 70, weight=400, anchor="middle"), **kw)
+        st = neon(Stack(W_NEON, cx, 118, 70, anchor="middle"), **kw)
         defs.append(st.defs)
         body.append(st.body())
         body.append(text(cx, H - 16, label, 18, SANS, WHITE, "middle"))
@@ -1265,12 +1365,12 @@ def fig9_4():
             defs.append(st.defs)
             body.append(st.body())
         elif i == 1:
-            st = neon(Stack("甘い", cx, 118, 70, weight=400, anchor="middle"), col=PINK, core="#ffe8f6")
+            st = neon(Stack("甘い", cx, 118, 70, anchor="middle"), col=PINK, core="#ffe8f6")
             defs.append(st.defs)
             body.append(st.body())
         else:
-            st = neon(Stack("孤", cx - 70, 118, 70, weight=400))
-            st2 = Stack("独", cx, 118, 70, weight=400)
+            st = neon(Stack("孤", cx - 70, 118, 70))
+            st2 = Stack("独", cx, 118, 70)
             st2.add(fill="#3a5a6a")
             defs += [st.defs, st2.defs]
             body += [st.body(), st2.body()]
@@ -1384,11 +1484,12 @@ def fig11_1():
     code_figure("arch.svg", "fig11-1_arch.svg")
 
 
-def on_path(pid, d, s, size, offset="50%", anchor="middle", rims=(10, 5), fill=RED, weight=BLACK_W):
+def on_path(pid, d, s, size, offset="50%", anchor="middle", rims=(10, 5), fill=RED):
     """道 d に字 s を乗せ、紺・白の縁を付ける。"""
     tid = pid + "t"
+    family, weight = font_of(PHRASE)
     defs = (f'<path id="{pid}" d="{d}"/>'
-            f'<text id="{tid}" font-size="{size}" font-family="{SANS}" font-weight="{weight}">'
+            f'<text id="{tid}" font-size="{size}" font-family="{family}" font-weight="{weight}">'
             f'<textPath href="#{pid}" startOffset="{offset}" text-anchor="{anchor}">{escape(s)}</textPath></text>')
     body = '<g data-art="1">'
     if rims[0]:
@@ -1457,11 +1558,12 @@ def fig11_4():
     # 遠ざかる：字ごとに小さく、ベースラインを上げる
     parts = ['<g data-art="1">']
     x, y, s = 210, 130, 44
+    family, weight = font_of("遠くへ消える")
     for ch in "遠くへ消える":
         for col, sw in [(NAVY, s * 0.22), (WHITE, s * 0.11), (RED, 0)]:
             st = f' stroke="{col}" stroke-width="{sw:.1f}" stroke-linejoin="round"' if sw else ""
-            parts.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{s:.1f}" font-family="{SANS}" '
-                         f'font-weight="{BLACK_W}" fill="{col}"{st}>{ch}</text>')
+            parts.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{s:.1f}" font-family="{family}" '
+                         f'font-weight="{weight}" fill="{col}"{st}>{ch}</text>')
         x += s * 0.98
         y -= s * 0.14
         s *= 0.8
@@ -1562,7 +1664,7 @@ def fig12_4():
         pts.append(f"{cx + r * math.cos(a):.1f},{cy + r * math.sin(a) * 0.95:.1f}")
     d = "M " + " L ".join(pts)
     defs = (f'<path id="spiral" d="{d}"/>'
-            f'<text id="sp" font-size="17" font-family="{SANS}" font-weight="700">'
+            f'<text id="sp" font-size="17" font-family="{font_of('ぐるぐる')[0]}" font-weight="400">'
             f'<textPath href="#spiral">{escape(SPIRAL_TEXT)}</textPath></text>')
     body = [f'<rect width="{W}" height="{H}" fill="{CREAM}"/>',
             f'<g data-art="1"><use href="#sp" fill="{NAVY}"/></g>']
@@ -1581,9 +1683,9 @@ def plate(cx, cy, w, h, fill, rx=0, extra=""):
     return f'<rect data-art="1" x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" {extra}/>'
 
 
-def word_at(word, cx, cy, size, fill, weight=BLACK_W, extra=""):
+def word_at(word, cx, cy, size, fill, extra=""):
     """字の見た目の真ん中を (cx, cy) に置く"""
-    st = Stack(word, cx, cy + MID * size, size, anchor="middle", weight=weight)
+    st = Stack(word, cx, cy + MID * size, size, anchor="middle")
     st.add(fill=fill, extra=extra)
     return st
 
@@ -1925,11 +2027,13 @@ def fig18_1():
 
 if __name__ == "__main__":
     fig0_1()
+    fig0_2()
     fig1_1()
     fig1_2()
     fig1_3()
     fig1_4()
     fig2_1()
+    fig2_2()
     fig3_1()
     fig3_2()
     fig3_3()

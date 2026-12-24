@@ -56,3 +56,21 @@
 - **光**（光のある場所）：照らされる（グラデ・影） ⇔ 自分で光る（ネオン）
 - **時間**（崩しの量）：新品（くっきり） ⇔ 古い・手の跡（版ずれ・かすれ）
 - **連想**（塗るもの・並び）：ただの色の面 ⇔ 物・景色・形（柄・写真・曲げる）
+
+## 書体
+
+書体は、すべての層の下にある最初の印象。装飾と同じ印象へ向け、一枚に一つだけ使う。どれも Google Fonts にある。
+
+| ほしい印象 | 書体（Google Fonts の名前） |
+| --- | --- |
+| 重い・派手・昔の看板 | Dela Gothic One |
+| 楽しい・幼い | Mochiy Pop One |
+| 元気・動き | RocknRoll One |
+| にぎやか・陽気 | Potta One |
+| 勢い・鋭い・古い刷り物 | Reggae One |
+| やわらかい・つややか | Zen Maru Gothic（太さ 900） |
+| 光る管（ネオン） | Zen Maru Gothic（太さ 400）・Hachi Maru Pop |
+| 上品・豪華 | Zen Antique |
+| 高級・静か・改まった | Shippori Mincho B1（太さ 800） |
+| 和風・筆の跡 | Kaisei Decol（太さ 700）・Yuji Boku |
+| 電子・不穏・深夜 | DotGothic16 |

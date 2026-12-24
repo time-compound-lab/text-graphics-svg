@@ -1,9 +1,13 @@
 <svg width="560" height="190"
   xmlns="http://www.w3.org/2000/svg">
+  <style>
+  @import "https://fonts.googleapis.com/\
+css2?family=Potta+One";
+  </style>
   <defs>
     <text id="w" x="40" y="142" font-size="120"
-      font-family="Noto Sans CJK JP"
-      font-weight="900">にぎやか</text>
+      font-family="Potta One"
+      font-weight="400">にぎやか</text>
   </defs>
   <!-- 線の幅は 36・24・12 -->
   <use href="#w" fill="#1d3557" stroke="#1d3557"

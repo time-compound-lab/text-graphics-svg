@@ -1,9 +1,13 @@
 <svg width="400" height="230"
   xmlns="http://www.w3.org/2000/svg">
+  <style>
+  @import "https://fonts.googleapis.com/\
+css2?family=Shippori+Mincho+B1:wght@800";
+  </style>
   <defs>
     <text id="w" x="116" y="142" font-size="84"
-      font-family="Noto Sans CJK JP"
-      font-weight="900">涼風</text>
+      font-family="Shippori Mincho B1"
+      font-weight="800">涼風</text>
     <linearGradient id="sky"
       x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#3ddcf2"/>

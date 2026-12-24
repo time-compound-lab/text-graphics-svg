@@ -1,9 +1,13 @@
 <svg width="330" height="170"
   xmlns="http://www.w3.org/2000/svg">
+  <style>
+  @import "https://fonts.googleapis.com/\
+css2?family=RocknRoll+One";
+  </style>
   <defs>
     <text id="w" x="55" y="128" font-size="110"
-      font-family="Noto Sans CJK JP"
-      font-weight="900">元気</text>
+      font-family="RocknRoll One"
+      font-weight="400">元気</text>
   </defs>
   <!-- 下の層から順に書く -->
   <use href="#w" fill="#1d3557" stroke="#1d3557"

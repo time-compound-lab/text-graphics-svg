@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>夏祭り</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400&display=swap">
+<style>
+  body { margin: 0; }
+
+  /* 1. 地 */
+  .midashi {
+    position: relative;
+    width: 560px;
+    height: 260px;
+    margin: 0;
+    background: #14213d;
+    overflow: hidden;
+  }
+
+  /* 地の上に乗せる SVG */
+  .midashi svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif;
+    font-weight: 400;
+    font-size: 150px;
+    text-anchor: middle;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  /* 2. 遠いにじみ */
+  .far {
+    fill: #ff2e88;
+    stroke: #ff2e88;
+    stroke-width: 16px;
+    opacity: .75;
+  }
+
+  /* 3. 近いにじみ */
+  .near {
+    fill: #ff5fa8;
+    stroke: #ff5fa8;
+    stroke-width: 8px;
+    opacity: .95;
+  }
+
+  /* 4. 縁 → 5. 塗り(縁を先に描く) */
+  .tube {
+    fill: #fff4f9;
+    stroke: #ff8cc3;
+    stroke-width: 6px;
+    paint-order: stroke;
+  }
+</style>
+</head>
+<body>
+<h1 class="midashi">
+  <svg width="560" height="260" viewBox="0 0 560 260" role="img" aria-label="夏祭り">
+    <defs>
+      <filter id="blur-far" filterUnits="userSpaceOnUse" x="-60" y="-60" width="680" height="380" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="18"/>
+      </filter>
+      <filter id="blur-near" filterUnits="userSpaceOnUse" x="-60" y="-60" width="680" height="380" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="5"/>
+      </filter>
+    </defs>
+
+    <text class="far"  x="280" y="187" filter="url(#blur-far)">夏祭り</text>
+    <text class="near" x="280" y="187" filter="url(#blur-near)">夏祭り</text>
+    <text class="tube" x="280" y="187">夏祭り</text>
+  </svg>
+</h1>
+</body>
+</html>

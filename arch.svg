@@ -1,12 +1,16 @@
 <svg width="400" height="190"
   xmlns="http://www.w3.org/2000/svg">
+  <style>
+  @import "https://fonts.googleapis.com/\
+css2?family=Potta+One";
+  </style>
   <defs>
     <!-- 字が乗る道 -->
     <path id="arc"
       d="M 30,170 A 260,260 0 0 1 370,170"/>
     <text id="w" font-size="50"
-      font-family="Noto Sans CJK JP"
-      font-weight="900">
+      font-family="Potta One"
+      font-weight="400">
       <textPath href="#arc" startOffset="50%"
         text-anchor="middle">わくわくする</textPath>
     </text>
